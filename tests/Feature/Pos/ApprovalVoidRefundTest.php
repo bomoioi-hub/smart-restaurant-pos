@@ -64,6 +64,9 @@ class ApprovalVoidRefundTest extends PosTestCase
 
     public function test_wrong_pin_unauthorized_approver_and_rate_limit(): void
     {
+        // Bekukan jam agar sisa waktu blokir selalu terbaca 60 detik, bukan 59
+        // bila detik berganti di tengah pengujian (pernah gagal acak di CI).
+        $this->freezeSecond();
         $this->actingAs($this->cashier)->postJson('/pos/authorizations', ['action' => 'discount', 'username' => 'manajer', 'pin' => '000000'])
             ->assertStatus(422)->assertJsonValidationErrors('pin');
 
