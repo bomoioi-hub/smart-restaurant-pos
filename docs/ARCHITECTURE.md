@@ -70,7 +70,7 @@ Kitchen Display dan layar kasir memperbarui status pesanan dengan **polling Fetc
 
 ## AI Service
 
-Layanan `ai-engine` adalah aplikasi FastAPI yang berjalan di `127.0.0.1:8001` dan hanya menerima permintaan dengan header API key yang sama dengan nilai `AI_SERVICE_KEY` di `.env` Laravel. Laravel memanggilnya dengan timeout pendek; bila layanan mati, dashboard menampilkan status "AI tidak tersedia" dan seluruh fitur kasir tetap berjalan. Forecasting lokal (moving average, exponential smoothing, Random Forest, XGBoost bila datanya cukup) adalah mesin utama. Cloud AI hanya menerima ringkasan agregat tanpa data pelanggan atau kredensial dan hanya dipakai untuk penjelasan naratif; hasilnya diberi label "interpretasi AI" agar terpisah dari hasil statistik. Rincian ada di `docs/AI_DOCUMENTATION.md` (Phase 7–8).
+Layanan `ai-engine` adalah aplikasi FastAPI yang berjalan di `127.0.0.1:8001` dan hanya menerima permintaan dengan header API key yang sama dengan nilai `AI_ENGINE_KEY` di `.env` Laravel. Laravel memanggilnya dengan timeout pendek; bila layanan mati, dashboard menampilkan status "AI tidak tersedia" dan seluruh fitur kasir tetap berjalan. Forecasting lokal (tiga baseline, Random Forest, dan XGBoost bila datanya cukup, dipilih lewat backtesting rolling origin) adalah mesin utama, dan layanan ini tidak menyimpan data ke disk. Cloud AI hanya menerima ringkasan agregat tanpa data pelanggan atau kredensial dan hanya dipakai untuk penjelasan naratif; hasilnya diberi label "interpretasi AI" agar terpisah dari hasil statistik. Rincian metode Phase 7 ada di [AI.md](AI.md); Cloud AI menyusul di Phase 8.
 
 ## Keamanan
 
@@ -92,7 +92,7 @@ smart-restaurant-pos/
 ├── routes/web.php
 ├── public/vendor/        # Bootstrap, ikon, font, Chart.js (offline)
 ├── tests/{Feature,Unit}
-├── ai-engine/            # FastAPI (Phase 7)
+├── ai-engine/            # FastAPI: app/ (features, models, pipeline, main), tests/
 ├── docs/
 ├── scripts/              # skrip Windows .bat
 └── .github/workflows/

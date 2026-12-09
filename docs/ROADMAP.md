@@ -10,7 +10,7 @@ Setiap phase dianggap selesai hanya bila kodenya berfungsi, memiliki migration, 
 | 4 | Kitchen Display System, tiket dapur, manajemen meja (status, pindah, gabung, riwayat) | Status dapur terlihat di POS via polling | Selesai (v0.4.0) |
 | 5 | Purchase order, penerimaan tervalidasi, pembayaran & retur supplier, stock in/out, adjustment, opname, waste, expired | Stok hanya bertambah setelah penerimaan divalidasi | Selesai (v0.5.0) |
 | 6 | Pengeluaran, pelanggan, laporan keuangan PDF/Excel, dashboard | Omzet, gross profit, net profit terpisah dan terekonsiliasi | Selesai (v0.6.0) |
-| 7 | AI lokal: baseline, Random Forest/XGBoost, validasi time-series, backtesting, registry model | Tanpa data leakage, status data terbatas jujur | Berikutnya |
-| 8 | Cloud AI, hybrid routing, fallback, business insight | POS tetap berjalan saat AI/cloud mati | Belum |
+| 7 | AI lokal: baseline, Random Forest/XGBoost, validasi time-series, backtesting, registry model | Tanpa data leakage, status data terbatas jujur | Selesai (v0.7.0) |
+| 8 | Cloud AI, hybrid routing, fallback, business insight | POS tetap berjalan saat AI/cloud mati | Berikutnya |
 | 9 | Penguatan CI, keamanan, backup & restore, dokumentasi lengkap | Semua workflow hijau, restore teruji | Belum |
 | 10 | Integrasi akhir, UAT, rilis v1.0.0 | Tidak ada error kritis | Belum |

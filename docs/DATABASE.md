@@ -323,9 +323,10 @@ Tabel `authorizations` menyimpan setiap persetujuan atasan (diskon, void, refund
 erDiagram
     expense_categories ||--o{ expenses : ""
     users ||--o{ expenses : ""
-    ai_model_registry ||--o{ forecasts : ""
-    forecasts ||--o{ forecast_metrics : ""
-    ai_model_registry ||--o{ ai_prediction_logs : ""
+    ai_models ||--o{ ai_model_metrics : ""
+    ai_models ||--o{ ai_forecasts : ""
+    products ||--o{ ai_models : ""
+    users ||--o{ ai_prediction_logs : ""
     expenses { bigint id PK
         string expense_number UK
         bigint expense_category_id FK
@@ -336,39 +337,44 @@ erDiagram
         bigint shift_transaction_id FK "jika dari kas laci, unik"
         string status "recorded|cancelled"
         string cancel_reason }
-    ai_model_registry { bigint id PK
-        string model_key "revenue|stock"
-        string algorithm
-        string version
-        date dataset_start
-        date dataset_end
-        json metrics "MAE, RMSE, MAPE"
-        timestamp trained_at
+    ai_models { bigint id PK
+        uuid run_id
+        string target "revenue|product:{id}"
+        bigint product_id FK
+        string status "ok|limited|insufficient"
+        string algorithm "naive|seasonal_naive_7|moving_average_28|random_forest|xgboost"
+        string algorithm_kind "baseline|ml"
+        date data_start
+        date data_end
+        int n_days
+        int folds
+        decimal wape
+        decimal mae
+        decimal skill_vs_seasonal_naive
+        json interval "level, n_residuals, holdout_coverage"
         bool is_active }
-    forecasts { bigint id PK
-        bigint ai_model_registry_id FK
-        string target_type "revenue|ingredient"
-        bigint target_id
+    ai_model_metrics { bigint id PK
+        bigint ai_model_id FK
+        string candidate
+        decimal mae
+        decimal rmse
+        decimal wape
+        decimal bias }
+    ai_forecasts { bigint id PK
+        bigint ai_model_id FK
         date forecast_date
-        int horizon_days
-        decimal predicted_value
-        decimal lower_bound "nullable bila data terbatas"
-        decimal upper_bound
-        string data_status "ok|limited" }
-    forecast_metrics { bigint id PK
-        bigint forecast_id FK
-        string metric
-        decimal value }
+        decimal yhat
+        decimal lower "null bila data uji kurang"
+        decimal upper }
     ai_prediction_logs { bigint id PK
-        string source "local|cloud"
-        string endpoint
-        json request_summary
-        json response_summary
-        int latency_ms
-        string status }
+        string action
+        string status "success|failed"
+        int duration_ms
+        int series_count
+        string error }
 ```
 
-Tabel `holidays` dan `promotions` menyimpan kalender hari libur dan periode promosi sebagai fitur model, sedangkan `backup_histories` mencatat setiap backup beserta checksum validasinya (Phase 9).
+Tabel `holidays` dan `promotions` menyimpan kalender hari libur dan periode promosi sebagai fitur model. Registri `ai_models` menyimpan satu baris per pelatihan per target; model lama dinonaktifkan, bukan dihapus, dan galat setiap kandidat (baseline maupun ML) disimpan di `ai_model_metrics` agar perbandingannya selalu dapat diperiksa. Penjelasan metode ada di [AI.md](AI.md). Tabel `backup_histories` mencatat setiap backup beserta checksum validasinya (Phase 9).
 
 ## Status Implementasi
 
@@ -380,5 +386,5 @@ Tabel `holidays` dan `promotions` menyimpan kalender hari libur dan periode prom
 | 4 | kitchen_orders, kitchen_order_items, table_sessions (+ orders.merged_into_order_id) | Diimplementasikan |
 | 5 | purchases, purchase_items, purchase_receipts, purchase_receipt_items, supplier_payments, purchase_returns, purchase_return_items, stock_opnames, stock_opname_items | Diimplementasikan |
 | 6 | expense_categories, expenses | Diimplementasikan |
-| 7–8 | ai_model_registry, forecasts, forecast_metrics, ai_prediction_logs, holidays, promotions | Rancangan |
+| 7 | holidays, promotions, ai_models, ai_model_metrics, ai_forecasts, ai_prediction_logs | Diimplementasikan |
 | 9 | backup_histories | Rancangan |
