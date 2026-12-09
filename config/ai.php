@@ -15,4 +15,19 @@ return [
     'top_products' => 15,
     // Riwayat maksimal yang dikirim ke layanan AI.
     'history_days' => 730,
+
+    /*
+    | Cloud AI (Phase 8) hanya untuk penjelasan naratif. Nonaktif sampai pemilik
+    | mengizinkan di aplikasi DAN API key diisi. Kasir tidak pernah memakainya.
+    */
+    'cloud' => [
+        'provider' => env('AI_CLOUD_PROVIDER', 'anthropic'),
+        'api_key' => env('AI_CLOUD_API_KEY'),
+        'model' => env('AI_CLOUD_MODEL', 'claude-haiku-5-5'),
+        'base_url' => rtrim((string) env('AI_CLOUD_BASE_URL', 'https://api.anthropic.com'), '/'),
+        'timeout' => (int) env('AI_CLOUD_TIMEOUT', 30),
+        'max_tokens' => (int) env('AI_CLOUD_MAX_TOKENS', 1500),
+        // Batas permintaan per hari agar biaya tidak membengkak.
+        'daily_limit' => (int) env('AI_CLOUD_DAILY_LIMIT', 20),
+    ],
 ];
