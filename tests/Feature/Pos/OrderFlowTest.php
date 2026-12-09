@@ -129,7 +129,7 @@ class OrderFlowTest extends PosTestCase
         $this->actingAs($this->cashier)->postJson("/pos/orders/{$order['id']}/payments", ['payments' => [
             ['payment_method_id' => $this->cash(), 'tendered' => 84000],
         ]])->assertOk();
-        $this->assertSame(DiningTable::AVAILABLE, $this->table->fresh()->status);
+        $this->assertSame(DiningTable::CLEANING, $this->table->fresh()->status, 'Setelah lunas meja menunggu dibersihkan');
     }
 
     public function test_split_bill_moves_items_and_recalculates_both_orders(): void
