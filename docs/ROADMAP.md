@@ -8,8 +8,8 @@ Setiap phase dianggap selesai hanya bila kodenya berfungsi, memiliki migration, 
 | 2 | Kategori, menu, varian, modifier, jadwal menu, bahan baku, satuan & konversi, supplier, resep berversi, recipe costing | Konversi satuan akurat, costing sesuai HPP rata-rata, invarian ledger | Selesai (v0.2.0) |
 | 3 | POS kasir, keranjang, diskon, pajak, service charge, pembayaran tunai/transfer/QRIS, split payment, split bill, hold/resume, void, refund, shift kasir, struk 58/80 mm & PDF | Seluruh rumus finansial teruji, blokir stok kurang, transaksi atomik | Selesai (v0.3.0) |
 | 4 | Kitchen Display System, tiket dapur, manajemen meja (status, pindah, gabung, riwayat) | Status dapur terlihat di POS via polling | Selesai (v0.4.0) |
-| 5 | Purchase order, penerimaan tervalidasi, pembayaran & retur supplier, stock in/out, adjustment, opname, waste, expired | Stok hanya bertambah setelah penerimaan divalidasi | Berikutnya |
-| 6 | Pengeluaran, pelanggan, laporan keuangan PDF/Excel, dashboard | Omzet, gross profit, net profit terpisah dan terekonsiliasi | Belum |
+| 5 | Purchase order, penerimaan tervalidasi, pembayaran & retur supplier, stock in/out, adjustment, opname, waste, expired | Stok hanya bertambah setelah penerimaan divalidasi | Selesai (v0.5.0) |
+| 6 | Pengeluaran, pelanggan, laporan keuangan PDF/Excel, dashboard | Omzet, gross profit, net profit terpisah dan terekonsiliasi | Berikutnya |
 | 7 | AI lokal: baseline, Random Forest/XGBoost, validasi time-series, backtesting, registry model | Tanpa data leakage, status data terbatas jujur | Belum |
 | 8 | Cloud AI, hybrid routing, fallback, business insight | POS tetap berjalan saat AI/cloud mati | Belum |
 | 9 | Penguatan CI, keamanan, backup & restore, dokumentasi lengkap | Semua workflow hijau, restore teruji | Belum |

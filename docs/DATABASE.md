@@ -183,14 +183,17 @@ erDiagram
         timestamp occurred_at }
     stock_opnames { bigint id PK
         string number UK
-        string status "draft|finalized"
+        string status "draft|finalized|cancelled"
+        date count_date
         bigint finalized_by FK }
     stock_opname_items { bigint id PK
         bigint stock_opname_id FK
         bigint ingredient_id FK
         decimal system_qty
         decimal counted_qty
-        decimal difference }
+        decimal difference
+        decimal unit_cost
+        decimal value_difference }
     suppliers { bigint id PK
         string name
         string phone
@@ -199,19 +202,36 @@ erDiagram
     purchases { bigint id PK
         string po_number UK
         bigint supplier_id FK
-        string status "draft|ordered|partial|received|cancelled"
+        string status "draft|ordered|partially_received|received|cancelled"
         string invoice_number
+        date due_date
         bigint total_amount
-        string payment_status }
+        bigint returned_amount
+        bigint paid_amount
+        string payment_status "unpaid|partial|paid" }
     purchase_items { bigint id PK
         bigint purchase_id FK
         bigint ingredient_id FK
-        decimal ordered_qty
-        decimal received_qty
         bigint unit_id FK
-        decimal unit_price
+        decimal quantity
+        decimal factor_to_base
+        bigint unit_price
+        decimal received_quantity
+        decimal returned_quantity }
+    purchase_receipts { bigint id PK
+        string receipt_number UK
+        bigint purchase_id FK
+        string status "draft|validated|cancelled"
+        bigint validated_by FK }
+    purchase_receipt_items { bigint id PK
+        bigint purchase_receipt_id FK
+        bigint purchase_item_id FK
+        decimal quantity_base
+        decimal unit_cost_base
         date expiry_date }
 ```
+
+Pada modul pembelian (Phase 5), `purchase_items` menyimpan salinan `factor_to_base` saat PO dibuat sehingga perubahan konversi satuan di kemudian hari tidak mengubah arti PO lama. `unit_price` disimpan dalam Rupiah per satuan pembelian (mis. per kg) dan dibagi faktor menjadi `unit_cost_base` (Rupiah per gram) saat barang diterima. Utang supplier dihitung sebagai nilai barang yang sudah diterima dikurangi retur dan pembayaran, bukan dari total PO, sehingga PO yang baru diterima sebagian hanya menimbulkan utang atas barang yang benar-benar datang. Movement dari penerimaan, retur, dan opname merujuk dokumennya melalui `reference_type` (`purchase_receipt`, `purchase_return`, `stock_opname`).
 
 Jenis movement (`type`) yang valid adalah `opening`, `purchase_receipt`, `sale`, `sale_reversal`, `adjustment_in`, `adjustment_out`, `waste`, `expired`, `opname`, dan `purchase_return`. Kolom `current_stock` dan `average_cost` pada `ingredients` adalah saldo turunan yang hanya diperbarui oleh `StockService` dalam transaksi yang sama dengan penulisan movement; nilai saldo harus selalu sama dengan penjumlahan `quantity` ledger, dan pengujian otomatis memverifikasi invarian ini.
 
@@ -355,7 +375,7 @@ Tabel `holidays` dan `promotions` menyimpan kalender hari libur dan periode prom
 | 2 | categories, products, product_variants, product_modifiers, product_availability_schedules, ingredient_categories, ingredient_units, ingredients, ingredient_unit_conversions, ingredient_movements, recipes, recipe_items, suppliers | Diimplementasikan |
 | 3 | dining_tables (dasar), customers (dasar), payment_methods, orders, order_items, order_item_modifiers, payments, refunds, refund_items, cashier_shifts, shift_transactions, document_sequences, authorizations | Diimplementasikan |
 | 4 | kitchen_orders, kitchen_order_items, table_sessions (+ orders.merged_into_order_id) | Diimplementasikan |
-| 5 | purchases, purchase_items, purchase_receipts, purchase_receipt_items, supplier_payments, purchase_returns, purchase_return_items, stock_opnames, stock_opname_items | Rancangan |
+| 5 | purchases, purchase_items, purchase_receipts, purchase_receipt_items, supplier_payments, purchase_returns, purchase_return_items, stock_opnames, stock_opname_items | Diimplementasikan |
 | 6 | expense_categories, expenses | Rancangan |
 | 7–8 | ai_model_registry, forecasts, forecast_metrics, ai_prediction_logs, holidays, promotions | Rancangan |
 | 9 | backup_histories | Rancangan |

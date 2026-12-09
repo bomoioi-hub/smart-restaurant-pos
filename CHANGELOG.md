@@ -4,6 +4,19 @@ Semua perubahan penting pada proyek ini dicatat di file ini. Format mengikuti [K
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-09 — Phase 5: Pembelian dan persediaan
+
+### Ditambahkan
+- Purchase order: draft yang dapat diubah, tandai sudah dipesan (terkunci), batal dengan alasan (hanya bila belum ada penerimaan tervalidasi), cetak PO A4, satuan pembelian per bahan (mis. kg untuk bahan bersatuan gram) dengan faktor konversi yang disalin ke PO.
+- Penerimaan barang: jumlah diterima per baris, surat jalan, tanggal kedaluwarsa, penerimaan sebagian, penolakan kelebihan terima (termasuk draft yang belum divalidasi). **Stok hanya bertambah saat penerimaan divalidasi** oleh pemegang `purchases.receive`; harga beli memperbarui biaya rata-rata bergerak.
+- Faktur supplier (nomor, tanggal, jatuh tempo), pembayaran supplier (tunai/transfer/lainnya, tidak boleh melebihi sisa utang), status bayar otomatis, dan halaman Utang Supplier yang diurutkan menurut jatuh tempo.
+- Retur ke supplier: mengurangi stok dan utang; retur tidak boleh melebihi barang yang diterima.
+- Penyesuaian stok: waste, kedaluwarsa, stok keluar, stok masuk (dengan harga opsional), alasan wajib, satuan bebas sesuai konversi bahan.
+- Stock opname: lembar hitung (semua bahan atau per kategori), simpan sementara, finalisasi yang menghitung selisih terhadap stok saat finalisasi, nilai selisih, lembar hitung cetak tanpa angka stok sistem, satu draft aktif.
+- Kartu stok (ledger) seluruh bahan dengan filter bahan, jenis, dan tanggal beserta ringkasan nilai per jenis; laporan barang mendekati kedaluwarsa.
+- Migration `purchases`, `purchase_items`, `purchase_receipts`, `purchase_receipt_items`, `supplier_payments`, `purchase_returns`, `purchase_return_items`, `stock_opnames`, `stock_opname_items`; nomor dokumen PO-, GR-, SP-, RT-, SO-.
+- 10 test baru (total 262) untuk siklus pembelian lengkap, validasi penerimaan, aturan batal, penyesuaian stok, opname, dan hak akses.
+
 ## [0.4.0] - 2026-12-09 — Phase 4: Kitchen Display System dan manajemen meja
 
 ### Ditambahkan
