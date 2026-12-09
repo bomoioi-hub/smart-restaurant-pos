@@ -1,0 +1,57 @@
+# SMART RESTAURANT POS
+
+[![CI](https://github.com/bomoioi-hub/smart-restaurant-pos/actions/workflows/ci.yml/badge.svg)](https://github.com/bomoioi-hub/smart-restaurant-pos/actions/workflows/ci.yml)
+[![Lisensi: GPL v3+](https://img.shields.io/badge/lisensi-GPL--3.0--or--later-blue.svg)](LICENSE)
+
+SMART RESTAURANT POS adalah aplikasi Point of Sale dan manajemen operasional untuk satu outlet kafe atau restoran. Aplikasi ini menggabungkan kasir yang cepat dan ramah layar sentuh, Kitchen Display System, inventori yang berkurang otomatis berdasarkan resep, pembelian ke supplier, shift kasir, laporan keuangan yang memisahkan omzet, laba kotor, dan laba bersih, serta layanan AI terpisah untuk memprediksi kebutuhan bahan baku dan pendapatan. Aplikasi dirancang berjalan lokal di Windows dengan XAMPP dan tetap dapat dipakai untuk transaksi tanpa koneksi internet.
+
+## Status Pengembangan
+
+Proyek dikembangkan bertahap dalam sepuluh phase (lihat [docs/ROADMAP.md](docs/ROADMAP.md)). Versi saat ini adalah **0.1.0 — Phase 1 (fondasi)**, yang berisi autentikasi aman, manajemen pengguna, peran dan hak akses berbasis permission, pengaturan sistem, dan audit log. Modul kasir, dapur, inventori, laporan, dan AI **belum tersedia** dan akan ditambahkan pada phase berikutnya; README ini hanya mengklaim fitur yang sudah berfungsi dan teruji.
+
+## Teknologi
+
+Laravel 13 (PHP 8.3+), MySQL/MariaDB, Blade dengan Bootstrap 5 dan Bootstrap Icons yang disimpan lokal, JavaScript (Fetch API), serta Python/FastAPI untuk layanan AI pada Phase 7–8. Perhitungan uang memakai integer Rupiah dan perhitungan desimal memakai `brick/math`, tanpa floating point.
+
+## Mulai Cepat (Windows + XAMPP)
+
+Pasang XAMPP dengan PHP 8.3 atau 8.4 dan Composer, jalankan Apache dan MySQL dari XAMPP Control Panel, lalu dari folder proyek jalankan `scripts\setup.bat` dan kemudian `scripts\start-pos.bat`. Aplikasi dapat diakses di `http://localhost:8000`. Panduan lengkap beserta troubleshooting ada di [docs/INSTALLATION.md](docs/INSTALLATION.md).
+
+Untuk Linux/macOS atau instalasi manual:
+
+```bash
+cp .env.example .env          # sesuaikan DB_* lalu buat database-nya
+composer install
+php artisan key:generate
+php artisan migrate --seed    # password Super Admin awal ditampilkan sekali di terminal
+php artisan serve
+```
+
+Seeder membuat satu akun Super Admin dengan username `admin`. Bila `ADMIN_INITIAL_PASSWORD` di `.env` dikosongkan, seeder membuat password acak yang ditampilkan sekali di terminal; akun ini wajib mengganti password pada login pertama. Tidak ada password bawaan yang tertulis di kode sumber.
+
+## Pengujian
+
+```bash
+php artisan test                       # SQLite in-memory
+DB_CONNECTION=mysql DB_DATABASE=nama_db_test php artisan test   # MySQL/MariaDB
+vendor/bin/pint --test                 # gaya kode
+```
+
+GitHub Actions menjalankan lint, test pada SQLite dan MariaDB untuk PHP 8.3 dan 8.4, uji migration, audit dependensi, dan pemindaian secret pada setiap push dan pull request.
+
+## Dokumentasi
+
+| Dokumen | Isi |
+|---|---|
+| [docs/TECHNICAL_SPECIFICATION.md](docs/TECHNICAL_SPECIFICATION.md) | Ruang lingkup, keputusan bisnis, rumus transaksi, matriks hak akses |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Arsitektur modular monolith dan AI service |
+| [docs/DATABASE.md](docs/DATABASE.md) | ERD seluruh sistem dan konvensi tipe data |
+| [docs/INSTALLATION.md](docs/INSTALLATION.md) | Instalasi Windows/XAMPP dan troubleshooting |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Rencana dan status tiap phase |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Alur Git, konvensi commit, standar kode |
+| [SECURITY.md](SECURITY.md) | Kebijakan keamanan dan pelaporan kerentanan |
+| [CHANGELOG.md](CHANGELOG.md) | Riwayat perubahan |
+
+## Lisensi
+
+Hak cipta © 2026 Fauzan Nur Ahmadi. Program ini adalah perangkat lunak bebas: Anda dapat mendistribusikan ulang dan/atau mengubahnya di bawah ketentuan GNU General Public License versi 3 atau (sesuai pilihan Anda) versi yang lebih baru, sebagaimana diterbitkan oleh Free Software Foundation. Program ini didistribusikan dengan harapan dapat bermanfaat, tetapi TANPA JAMINAN APA PUN. Lihat [LICENSE](LICENSE) untuk teks lengkapnya. Komponen pihak ketiga di `public/vendor` (Bootstrap, Bootstrap Icons, font Inter) mempertahankan lisensi aslinya yang disertakan di folder masing-masing.
