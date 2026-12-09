@@ -44,6 +44,8 @@ class OrderService
         private readonly ShiftService $shifts,
         private readonly DocumentNumberService $numbers,
         private readonly AuditLogger $audit,
+        private readonly KitchenService $kitchen,
+        private readonly TableService $tables,
     ) {}
 
     /**
@@ -135,6 +137,7 @@ class OrderService
             $created = $this->createItems($order, $lines);
             $this->deductStock($order, $created);
             $this->recalculate($order);
+            $this->kitchen->createTicket($order, $created);
             $this->audit->log('order.items_added', $order, [], ['items' => count($created), 'grand_total' => $order->grand_total],
                 "Tambah item {$order->order_number}");
 
@@ -217,7 +220,7 @@ class OrderService
             if ($order->paid_total >= $order->grand_total) {
                 $order->status = Order::PAID;
                 $order->paid_at = now();
-                $this->releaseTable($order);
+                $this->tables->release($order, 'paid');
             }
             $order->save();
 
@@ -294,6 +297,9 @@ class OrderService
 
             $this->recalculate($order);
             $this->recalculate($child);
+            if ($child->status === Order::OPEN && $child->dining_table_id) {
+                $this->tables->occupy($child, $child->dining_table_id);
+            }
             $this->audit->log('order.split', $order, [], ['new_order' => $child->order_number, 'moved' => $moveQty],
                 "Split bill {$order->order_number} → {$child->order_number}");
 
@@ -303,9 +309,10 @@ class OrderService
 
     /**
      * Void pesanan yang belum dibayar. restock=true mengembalikan bahan ke stok;
-     * false mencatat bahan sebagai waste (sudah terpakai/terbuang).
+     * false mencatat bahan sebagai waste (sudah terpakai/terbuang); null = otomatis
+     * per item sesuai status dapur (belum dimasak → kembali ke stok, sudah dimasak → waste).
      */
-    public function void(Order $order, User $actor, string $reason, bool $restock, ?array $authorization = null): Order
+    public function void(Order $order, User $actor, string $reason, ?bool $restock, ?array $authorization = null): Order
     {
         return DB::transaction(function () use ($order, $actor, $reason, $restock, $authorization) {
             $order = Order::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
@@ -320,19 +327,22 @@ class OrderService
             }
             $auth = $this->authorizations->approve(Authorization::VOID, $actor, $authorization['id'] ?? null, $authorization['token'] ?? null, $order->id);
 
+            $cooked = $restock === null ? $this->kitchen->cookedItemIds($order) : [];
             foreach ($order->items as $item) {
                 if ($item->stock_deducted) {
-                    $this->returnStock($item, $item->quantity, $restock, "Void {$order->order_number}: {$reason}");
+                    $back = $restock ?? ! in_array($item->id, $cooked, true);
+                    $this->returnStock($item, $item->quantity, $back, "Void {$order->order_number}: {$reason}");
                 }
             }
+            $this->kitchen->cancelForOrder($order);
 
             $order->update([
                 'status' => Order::VOID, 'voided_at' => now(), 'voided_by' => $actor->id,
                 'void_authorization_id' => $auth->id, 'void_reason' => $reason,
             ]);
-            $this->releaseTable($order);
+            $this->tables->release($order, 'void');
             $this->audit->log('order.void', $order, ['status' => 'open'], [
-                'status' => 'void', 'reason' => $reason, 'restock' => $restock, 'approved_by' => $auth->approved_by,
+                'status' => 'void', 'reason' => $reason, 'restock' => $restock ?? 'otomatis (status dapur)', 'approved_by' => $auth->approved_by,
             ], "Void {$order->order_number}");
 
             return $order;
@@ -529,11 +539,13 @@ class OrderService
 
     private function submit(Order $order): void
     {
-        $this->deductStock($order, $order->items()->get()->all());
+        $items = $order->items()->get();
+        $this->deductStock($order, $items->all());
         $order->update(['submitted_at' => now()]);
         if ($order->dining_table_id) {
-            DiningTable::query()->whereKey($order->dining_table_id)->update(['status' => DiningTable::OCCUPIED]);
+            $this->tables->occupy($order, $order->dining_table_id);
         }
+        $this->kitchen->createTicket($order, $items);
     }
 
     /**
@@ -615,18 +627,6 @@ class OrderService
         }
 
         return $alloc;
-    }
-
-    private function releaseTable(Order $order): void
-    {
-        if (! $order->dining_table_id) {
-            return;
-        }
-        $stillOpen = Order::query()->where('dining_table_id', $order->dining_table_id)->whereKeyNot($order->id)
-            ->whereIn('status', [Order::OPEN])->exists();
-        if (! $stillOpen) {
-            DiningTable::query()->whereKey($order->dining_table_id)->update(['status' => DiningTable::AVAILABLE]);
-        }
     }
 
     /** @return array<string, mixed> */
