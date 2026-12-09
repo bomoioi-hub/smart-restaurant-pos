@@ -79,3 +79,6 @@ GitHub Actions menjalankan lint, test pada SQLite dan MariaDB untuk PHP 8.3 dan 
 ## Lisensi
 
 Hak cipta © 2026 Fauzan Nur Ahmadi. Program ini adalah perangkat lunak bebas: Anda dapat mendistribusikan ulang dan/atau mengubahnya di bawah ketentuan GNU General Public License versi 3 atau (sesuai pilihan Anda) versi yang lebih baru, sebagaimana diterbitkan oleh Free Software Foundation. Program ini didistribusikan dengan harapan dapat bermanfaat, tetapi TANPA JAMINAN APA PUN. Lihat [LICENSE](LICENSE) untuk teks lengkapnya. Komponen pihak ketiga di `public/vendor` (Bootstrap, Bootstrap Icons, font Inter, Chart.js) mempertahankan lisensi aslinya yang disertakan di folder masing-masing.
+
+## username passwod
+untuk ujicoba https://pointofsale.infinityfree.me/ hubungi saya untuk username passwod
