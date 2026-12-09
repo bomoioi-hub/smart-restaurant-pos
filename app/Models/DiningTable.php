@@ -31,6 +31,16 @@ class DiningTable extends Model
         return ['is_active' => 'boolean', 'capacity' => 'integer'];
     }
 
+    public function sessions(): HasMany
+    {
+        return $this->hasMany(TableSession::class);
+    }
+
+    public function activeSessions(): HasMany
+    {
+        return $this->hasMany(TableSession::class)->whereNull('ended_at');
+    }
+
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);

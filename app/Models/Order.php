@@ -21,9 +21,11 @@ class Order extends Model
 
     public const PARTIALLY_REFUNDED = 'partially_refunded';
 
+    public const MERGED = 'merged';
+
     public const STATUSES = [
         self::HELD => 'Ditahan', self::OPEN => 'Belum dibayar', self::PAID => 'Lunas',
-        self::VOID => 'Dibatalkan', self::REFUNDED => 'Direfund', self::PARTIALLY_REFUNDED => 'Refund sebagian',
+        self::VOID => 'Dibatalkan', self::REFUNDED => 'Direfund', self::PARTIALLY_REFUNDED => 'Refund sebagian', self::MERGED => 'Digabung',
     ];
 
     public const TYPES = ['dine_in' => 'Dine-in', 'takeaway' => 'Takeaway', 'delivery' => 'Delivery'];
@@ -107,6 +109,21 @@ class Order extends Model
     public function voider(): BelongsTo
     {
         return $this->belongsTo(User::class, 'voided_by')->withTrashed();
+    }
+
+    public function kitchenOrders(): HasMany
+    {
+        return $this->hasMany(KitchenOrder::class)->orderBy('sequence');
+    }
+
+    public function tableSessions(): HasMany
+    {
+        return $this->hasMany(TableSession::class);
+    }
+
+    public function mergedInto(): BelongsTo
+    {
+        return $this->belongsTo(Order::class, 'merged_into_order_id');
     }
 
     public function balanceDue(): int
