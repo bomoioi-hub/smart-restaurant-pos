@@ -4,6 +4,18 @@ Semua perubahan penting pada proyek ini dicatat di file ini. Format mengikuti [K
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-09 — Phase 10: Integrasi akhir dan UAT
+
+### Ditambahkan
+- Skenario UAT otomatis `tests/Feature/Uat/CafeDayScenarioTest.php`: satu hari operasional dari PO, penerimaan tervalidasi, pesanan dapur, pembayaran QRIS + tunai, diskon dengan persetujuan, void, penolakan stok kurang, refund, pengeluaran kas, sampai tutup shift. Kas laci, stok, kecocokan kartu stok dengan saldo, dan laba rugi dicocokkan dengan hitungan tangan.
+- Uji asap `tests/Feature/Uat/PageSmokeTest.php`: setiap halaman GET diambil dari router dan dibuka dengan data terisi serta layanan AI mati; tidak boleh ada yang gagal, dan halaman admin menolak kasir dengan 403.
+- `docs/UAT.md`: penjelasan uji otomatis, 24 skenario uji manual di outlet (ditandai kritis/tidak), daftar persiapan sebelum dipakai melayani pelanggan, dan lembar pengesahan.
+- Galeri tangkapan layar (data contoh) di README dan `docs/images`.
+
+### Diperiksa
+- Alur peramban pada database baru (Chrome): login pertama wajib ganti password, PIN persetujuan, buka shift, pesanan meja ke KDS, notifikasi siap di kasir, pembayaran dan struk, tutup shift tanpa selisih, serta halaman laporan, AI, dan backup. Tidak ada galat JavaScript maupun pelanggaran CSP.
+- 300 test lulus di SQLite dan MariaDB.
+
 ## [0.9.0] - 2026-12-09 — Phase 9: Penguatan keamanan dan backup
 
 ### Ditambahkan
