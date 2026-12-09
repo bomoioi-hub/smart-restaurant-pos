@@ -7,6 +7,9 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductModifier;
 use App\Models\ProductVariant;
+use App\Models\PurchaseReceipt;
+use App\Models\PurchaseReturn;
+use App\Models\StockOpname;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -37,6 +40,9 @@ class AppServiceProvider extends ServiceProvider
             'product_modifier' => ProductModifier::class,
             'order' => Order::class,
             'order_item' => OrderItem::class,
+            'purchase_receipt' => PurchaseReceipt::class,
+            'purchase_return' => PurchaseReturn::class,
+            'stock_opname' => StockOpname::class,
         ]);
 
         // Permission-based access control: setiap ability Gate diperiksa
