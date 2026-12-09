@@ -96,7 +96,11 @@ class BackupService
             }
         }
 
-        @chmod($path, 0600);
+        // Beberapa hosting bersama (misalnya InfinityFree) menonaktifkan chmod; di PHP 8
+        // memanggil fungsi yang dinonaktifkan adalah galat fatal, bukan peringatan.
+        if (function_exists('chmod')) {
+            @chmod($path, 0600);
+        }
         $checksum = hash_file('sha256', $path);
         file_put_contents($path.'.sha256', $checksum.'  '.$filename.PHP_EOL);
 

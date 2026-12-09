@@ -4,6 +4,11 @@ Semua perubahan penting pada proyek ini dicatat di file ini. Format mengikuti [K
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-09
+
+### Diperbaiki
+- Backup dari menu tidak lagi gagal di hosting yang menonaktifkan fungsi `chmod` (misalnya InfinityFree).
+
 ## [1.0.1] - 2026-12-09
 
 ### Diperbaiki
