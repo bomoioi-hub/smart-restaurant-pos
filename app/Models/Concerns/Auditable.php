@@ -22,8 +22,13 @@ trait Auditable
             if ($changes === []) {
                 return;
             }
+            // Nilai dicatat setelah cast model agar sebelum/sesudah sebanding (mis. integer vs string).
+            $after = [];
+            foreach (array_keys($changes) as $key) {
+                $after[$key] = $model->getAttributeValue($key);
+            }
             $original = array_intersect_key($model->getOriginal(), $changes);
-            app(AuditLogger::class)->log('updated', $model, $model->auditableAttributes($original), $changes);
+            app(AuditLogger::class)->log('updated', $model, $model->auditableAttributes($original), $after);
         });
 
         static::deleted(function (Model $model) {

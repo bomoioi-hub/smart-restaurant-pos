@@ -2,8 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\Product;
+use App\Models\ProductModifier;
+use App\Models\ProductVariant;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Carbon;
@@ -23,6 +27,13 @@ class AppServiceProvider extends ServiceProvider
     {
         Carbon::setLocale(config('app.locale'));
         Paginator::useBootstrapFive();
+
+        // Alias polimorfik yang stabil (tidak bergantung nama kelas) untuk resep dan ledger.
+        Relation::morphMap([
+            'product' => Product::class,
+            'product_variant' => ProductVariant::class,
+            'product_modifier' => ProductModifier::class,
+        ]);
 
         // Permission-based access control: setiap ability Gate diperiksa
         // terhadap permission peran pengguna. Mengembalikan null (bukan false)
