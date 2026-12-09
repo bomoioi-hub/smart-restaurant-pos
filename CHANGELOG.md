@@ -4,6 +4,12 @@ Semua perubahan penting pada proyek ini dicatat di file ini. Format mengikuti [K
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-09
+
+### Diperbaiki
+- Tautan CSS/JS dipaksa memakai https bila `APP_ENV=production` dan `APP_URL` memakai https, agar halaman tidak rusak di hosting yang memutus HTTPS di proxy depan (misalnya InfinityFree).
+- Test batas percobaan PIN dibekukan waktunya agar tidak gagal acak di CI.
+
 ## [1.0.0] - 2026-12-09 — Phase 10: Integrasi akhir dan UAT
 
 ### Ditambahkan
