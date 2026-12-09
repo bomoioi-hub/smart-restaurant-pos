@@ -14,7 +14,11 @@ use App\Http\Controllers\Menu\CategoryController;
 use App\Http\Controllers\Menu\ProductController;
 use App\Http\Controllers\Menu\ProductOptionController;
 use App\Http\Controllers\Menu\RecipeController;
+use App\Http\Controllers\Pos\PosController;
 use App\Http\Controllers\Purchasing\SupplierController;
+use App\Http\Controllers\Sales\OrderController;
+use App\Http\Controllers\Sales\ShiftController;
+use App\Http\Controllers\Sales\TableController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -27,8 +31,52 @@ Route::middleware(['auth', 'active', 'password.changed'])->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
     Route::get('/password', [PasswordController::class, 'edit'])->name('password.change');
     Route::put('/password', [PasswordController::class, 'update'])->middleware('throttle:10,1')->name('password.change.update');
+    Route::put('/password/pin', [PasswordController::class, 'updatePin'])->middleware('throttle:10,1')->name('password.pin.update');
 
     Route::get('/', HomeController::class)->name('home');
+
+    // ---------- Kasir (Phase 3) ----------
+    Route::prefix('pos')->name('pos.')->middleware('can:pos.access')->group(function () {
+        Route::get('/', [PosController::class, 'index'])->name('index');
+        Route::post('orders', [PosController::class, 'store'])->name('orders.store');
+        Route::get('orders/open', [PosController::class, 'open'])->name('orders.open');
+        Route::get('orders/{order}', [PosController::class, 'show'])->name('orders.show');
+        Route::post('orders/{order}/items', [PosController::class, 'addItems'])->name('orders.items');
+        Route::post('orders/{order}/payments', [PosController::class, 'pay'])->name('orders.pay');
+        Route::post('orders/{order}/split', [PosController::class, 'split'])->name('orders.split');
+        Route::post('orders/{order}/void', [PosController::class, 'void'])->name('orders.void');
+        Route::post('authorizations', [PosController::class, 'authorizeAction'])->middleware('throttle:20,1')->name('authorizations.store');
+        Route::get('customers', [PosController::class, 'customers'])->name('customers.index');
+        Route::post('customers', [PosController::class, 'storeCustomer'])->name('customers.store');
+    });
+
+    Route::middleware('can:shifts.manage')->group(function () {
+        Route::get('shifts/create', [ShiftController::class, 'create'])->name('shifts.create');
+        Route::post('shifts', [ShiftController::class, 'store'])->name('shifts.store');
+        Route::post('shifts/{shift}/transactions', [ShiftController::class, 'transaction'])->name('shifts.transactions.store');
+    });
+    Route::middleware('can_any:shifts.manage,shifts.view_all')->group(function () {
+        Route::get('shifts', [ShiftController::class, 'index'])->name('shifts.index');
+        Route::get('shifts/{shift}', [ShiftController::class, 'show'])->name('shifts.show');
+        Route::put('shifts/{shift}/close', [ShiftController::class, 'close'])->name('shifts.close');
+    });
+
+    Route::middleware('can:orders.view')->group(function () {
+        Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+        Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+        Route::get('orders/{order}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');
+        Route::get('orders/{order}/receipt.pdf', [OrderController::class, 'receiptPdf'])->name('orders.receipt.pdf');
+        Route::get('orders/{order}/invoice.pdf', [OrderController::class, 'invoicePdf'])->name('orders.invoice.pdf');
+        Route::post('orders/{order}/void', [OrderController::class, 'void'])->name('orders.void');
+        Route::post('orders/{order}/refund', [OrderController::class, 'refund'])->name('orders.refund');
+    });
+
+    Route::middleware('can:tables.manage')->group(function () {
+        Route::get('tables', [TableController::class, 'index'])->name('tables.index');
+        Route::post('tables', [TableController::class, 'store'])->name('tables.store');
+        Route::put('tables/{table}', [TableController::class, 'update'])->name('tables.update');
+        Route::delete('tables/{table}', [TableController::class, 'destroy'])->name('tables.destroy');
+    });
 
     // ---------- Menu (Phase 2) ----------
     Route::prefix('menu')->name('menu.')->group(function () {
