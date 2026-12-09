@@ -4,6 +4,27 @@ Semua perubahan penting pada proyek ini dicatat di file ini. Format mengikuti [K
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-09 — Phase 6: Dashboard, pengeluaran, pelanggan, laporan
+
+### Ditambahkan
+- Dashboard (permission `dashboard.view`): pendapatan dan pesanan hari ini dibanding kemarin, pesanan berjalan, shift terbuka, grafik penjualan 30 hari, komposisi metode bayar, menu terlaris 7 hari, stok di bawah minimum, dan utang supplier yang jatuh tempo dalam 7 hari. Ringkasan laba bulan berjalan hanya tampil untuk pemegang `reports.financial`.
+- Laporan penjualan (`reports.view`): rincian tagihan (penjualan kotor, diskon, service charge, pajak, pembulatan, refund), penjualan harian, per menu, per kategori, per metode bayar, per kasir, per jenis pesanan, dan jam ramai.
+- Laporan laba rugi (`reports.financial`): pendapatan bersih tanpa pajak, HPP, laba kotor, selisih persediaan, pengeluaran per kategori, laba bersih, dan margin. Definisinya didokumentasikan di spesifikasi teknis.
+- Ekspor PDF (A4) dan Excel (.xlsx, nilai uang sebagai angka) untuk kedua laporan; setiap ekspor dicatat di audit log.
+- Pengeluaran operasional dengan kategori yang dapat dikelola, nomor EX-, pembatalan beralasan (tidak pernah dihapus), dan filter periode/kategori/status.
+- Pengeluaran kas di shift kasir otomatis menjadi pengeluaran berkategori; nominalnya terkunci agar tetap cocok dengan kas shift.
+- Data pelanggan: daftar dengan pencarian dan urutan (belanja terbesar, kunjungan terbanyak, terakhir datang), detail dengan statistik kunjungan, total belanja, menu favorit, dan riwayat pesanan; tambah/ubah/hapus (soft delete, riwayat pesanan tetap utuh).
+- Migration `expense_categories` dan `expenses`; seeder 12 kategori pengeluaran bawaan.
+- Dependensi baru: `phpoffice/phpspreadsheet` 5.x (MIT) dan Chart.js 4.6.3 (MIT, disimpan lokal di `public/vendor/chartjs`).
+- 10 test baru (total 272), termasuk rekonsiliasi laba rugi terhadap hitungan manual, pemisahan pajak pada refund, batas periode, isi file PDF/Excel, dan hak akses.
+
+### Diperbaiki
+- Filter tanggal pada kolom `date` kini memakai perbandingan tanggal, sehingga data pada hari batas (mis. jatuh tempo atau kedaluwarsa tepat hari ini) tidak terlewat di SQLite.
+- Dua test audit log kini mencocokkan jenis data (`auditable_type`), bukan hanya ID.
+
+### Belum termasuk
+- Poin loyalitas pelanggan belum diaktifkan karena aturan dan nilai tukarnya belum diputuskan.
+
 ## [0.5.0] - 2026-12-09 — Phase 5: Pembelian dan persediaan
 
 ### Ditambahkan

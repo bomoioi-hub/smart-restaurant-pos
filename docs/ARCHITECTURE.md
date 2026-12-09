@@ -90,7 +90,7 @@ smart-restaurant-pos/
 ├── database/{migrations,seeders,factories}
 ├── resources/views/{layouts,auth,admin,pos,kitchen,...}
 ├── routes/web.php
-├── public/vendor/        # Bootstrap, ikon, font (offline)
+├── public/vendor/        # Bootstrap, ikon, font, Chart.js (offline)
 ├── tests/{Feature,Unit}
 ├── ai-engine/            # FastAPI (Phase 7)
 ├── docs/

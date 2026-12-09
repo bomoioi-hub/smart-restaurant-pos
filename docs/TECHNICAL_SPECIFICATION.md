@@ -78,6 +78,12 @@ Purchase order dibuat sebagai draft dan masih dapat diubah sampai ditandai "suda
 
 Penyesuaian stok manual (waste, kedaluwarsa, stok keluar, stok masuk) wajib disertai alasan dan tercatat di ledger serta audit log. Stock opname membuat lembar hitung berisi salinan stok sistem; saat difinalkan, stok sistem dibaca ulang dengan kunci baris dan selisih dihitung terhadap saldo saat finalisasi, sehingga penjualan yang terjadi di antara pembuatan lembar dan finalisasi tidak terhitung sebagai selisih palsu. Hanya satu opname draft yang boleh terbuka. Tanggal kedaluwarsa dicatat per penerimaan; sistem belum melacak sisa per batch (FIFO), sehingga laporan barang mendekati kedaluwarsa bersifat pengingat untuk dicek fisik.
 
+### Laporan dan pengeluaran
+
+Laporan memakai definisi berikut agar omzet, laba kotor, dan laba bersih terpisah jelas dan dapat direkonsiliasi. Pendapatan diakui pada saat pesanan lunas (`paid_at`) untuk pesanan berstatus lunas, refund sebagian, atau refund penuh. Refund diakui pada tanggal refund dan dipisah menjadi porsi pajak dan non-pajak secara proporsional terhadap tagihan aslinya. **Pendapatan bersih** = total tagihan − pajak − refund (tanpa porsi pajak), sehingga sama dengan penjualan setelah diskon + service charge + pembulatan − refund. Pajak PBJT dilaporkan terpisah sebagai titipan, bukan pendapatan. **HPP** = biaya bahan (`order_items.cost_total`, dinilai dengan rata-rata bergerak saat stok dikurangi) untuk pesanan yang lunas pada periode, dikurangi biaya bahan yang dikembalikan ke stok karena refund pada periode. **Laba kotor** = pendapatan bersih − HPP. **Selisih persediaan** = nilai waste, kedaluwarsa, hasil opname, dan penyesuaian stok (positif = kerugian). **Laba bersih** = laba kotor − selisih persediaan − pengeluaran operasional.
+
+Pembelian bahan ke supplier tidak dicatat sebagai pengeluaran karena bahan masuk persediaan dan baru menjadi biaya ketika terpakai; mencatatnya juga sebagai pengeluaran akan menghitung biaya yang sama dua kali. Perbedaan kecil antara nilai stok yang diretur (biaya rata-rata) dan potongan utang (harga beli PO) belum dimasukkan ke laba rugi. Pengeluaran tidak pernah dihapus; kesalahan dibatalkan dengan alasan dan tetap terlihat. Pengeluaran kas yang dicatat kasir di shift otomatis menjadi pengeluaran berkategori (bawaan "Kas kecil (shift)"); nominal, tanggal, dan metodenya terkunci karena sudah masuk perhitungan kas shift, dan pengeluaran tersebut tidak dapat dibatalkan dari menu Pengeluaran. Laporan penjualan per menu menampilkan nilai baris setelah diskon item tetapi sebelum diskon transaksi. Laporan per metode pembayaran memakai tanggal pembayaran, sehingga pembayaran sebagian pada hari yang berbeda dihitung pada harinya masing-masing. Setiap ekspor PDF/Excel dicatat di audit log.
+
 ## 7. Konversi Satuan
 
 Setiap bahan memiliki satu **satuan dasar** dalam salah satu dimensi: massa (gram), volume (mililiter), atau hitungan (pcs). Satuan lain dalam dimensi yang sama dikonversi dengan faktor tetap (1 kg = 1000 g, 1 L = 1000 ml). Konversi lintas dimensi atau satuan kemasan (misalnya 1 karton susu = 12 × 1000 ml, atau 1 butir telur ≈ 60 g) didefinisikan per bahan pada tabel `ingredient_unit_conversions`. Seluruh saldo dan ledger disimpan dalam satuan dasar; konversi hanya terjadi pada saat input dan tampilan. Persentase waste pada resep menaikkan kebutuhan bahan: `kebutuhan = qty_resep × (1 + waste% / 100)`.
@@ -122,7 +128,7 @@ Aplikasi harus berjalan di Windows dengan XAMPP tanpa koneksi internet untuk sem
 
 ## 10. Hal yang Masih Perlu Diputuskan
 
-Beberapa aturan bisnis belum ditetapkan dan akan dikonfirmasi pada phase terkait: apakah loyalty point diaktifkan dan nilai tukarnya (Phase 6, bersama modul pelanggan), format nomor pesanan (bawaan: `ORD-YYMMDD-0001`, reset harian), dan penyedia Cloud AI yang akan dipakai (Phase 8).
+Beberapa aturan bisnis belum ditetapkan dan akan dikonfirmasi pada phase terkait: apakah loyalty point diaktifkan dan nilai tukarnya (modul pelanggan Phase 6 sudah tersedia tanpa poin; kolom `customers.loyalty_points` disiapkan tetapi belum dipakai sampai aturannya diputuskan), format nomor pesanan (bawaan: `ORD-YYMMDD-0001`, reset harian), dan penyedia Cloud AI yang akan dipakai (Phase 8).
 
 ## Referensi
 

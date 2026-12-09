@@ -327,12 +327,15 @@ erDiagram
     forecasts ||--o{ forecast_metrics : ""
     ai_model_registry ||--o{ ai_prediction_logs : ""
     expenses { bigint id PK
+        string expense_number UK
         bigint expense_category_id FK
         date expense_date
         bigint amount
+        string payment_method "cash|transfer|other"
         string description
-        string receipt_path
-        bigint cashier_shift_id FK "jika dari kas laci" }
+        bigint shift_transaction_id FK "jika dari kas laci, unik"
+        string status "recorded|cancelled"
+        string cancel_reason }
     ai_model_registry { bigint id PK
         string model_key "revenue|stock"
         string algorithm
@@ -376,6 +379,6 @@ Tabel `holidays` dan `promotions` menyimpan kalender hari libur dan periode prom
 | 3 | dining_tables (dasar), customers (dasar), payment_methods, orders, order_items, order_item_modifiers, payments, refunds, refund_items, cashier_shifts, shift_transactions, document_sequences, authorizations | Diimplementasikan |
 | 4 | kitchen_orders, kitchen_order_items, table_sessions (+ orders.merged_into_order_id) | Diimplementasikan |
 | 5 | purchases, purchase_items, purchase_receipts, purchase_receipt_items, supplier_payments, purchase_returns, purchase_return_items, stock_opnames, stock_opname_items | Diimplementasikan |
-| 6 | expense_categories, expenses | Rancangan |
+| 6 | expense_categories, expenses | Diimplementasikan |
 | 7–8 | ai_model_registry, forecasts, forecast_metrics, ai_prediction_logs, holidays, promotions | Rancangan |
 | 9 | backup_histories | Rancangan |
