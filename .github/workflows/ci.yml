@@ -95,7 +95,7 @@ jobs:
         id: check
         run: |
           if [ -f ai-engine/requirements.txt ]; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; echo "ai-engine belum ada (dibangun di Phase 7), job dilewati."; fi
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: steps.check.outputs.exists == 'true'
         with:
           python-version: '3.12'
