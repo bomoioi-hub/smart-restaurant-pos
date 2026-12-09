@@ -95,6 +95,18 @@ class SettingService
         return $changed;
     }
 
+    /** Simpan pengaturan di luar katalog formulir (mis. path logo) dengan audit. */
+    public function setRaw(string $key, ?string $value, string $label, ?int $userId = null): void
+    {
+        DB::transaction(function () use ($key, $value, $label, $userId) {
+            $setting = SystemSetting::query()->firstOrNew(['key' => $key]);
+            $old = $setting->value;
+            $setting->fill(['value' => $value, 'type' => 'string', 'group' => 'Usaha', 'label' => $label, 'updated_by' => $userId])->save();
+            $this->audit->log('settings.updated', null, [$key => $old], [$key => $value], "Perubahan pengaturan: {$key}");
+        });
+        Cache::forget(self::CACHE_KEY);
+    }
+
     /** Isi pengaturan yang belum ada dengan nilai bawaan (dipakai seeder). */
     public function seedDefaults(): void
     {
