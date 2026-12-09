@@ -102,8 +102,11 @@
             </a>
         @endcan
         @can('ai.view')
-            <a href="{{ route('ai.index') }}" @class(['active' => request()->routeIs('ai.*')])>
+            <a href="{{ route('ai.index') }}" @class(['active' => request()->routeIs('ai.*') && ! request()->routeIs('ai.insights.*')])>
                 <i class="bi bi-cpu"></i> Prakiraan AI
+            </a>
+            <a href="{{ route('ai.insights.index') }}" @class(['active' => request()->routeIs('ai.insights.*')])>
+                <i class="bi bi-lightbulb"></i> Insight Bisnis
             </a>
         @endcan
         @can('expenses.manage')

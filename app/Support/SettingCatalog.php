@@ -76,6 +76,16 @@ final class SettingCatalog
                 'group' => 'Struk', 'type' => 'boolean', 'label' => 'Tampilkan logo pada struk',
                 'default' => true, 'rules' => ['boolean'],
             ],
+            'ai_cloud_enabled' => [
+                'group' => 'AI Cloud', 'type' => 'boolean', 'label' => 'Izinkan interpretasi AI cloud',
+                'default' => false, 'rules' => ['boolean'],
+                'description' => 'Bila aktif dan API key diisi di .env, ringkasan angka agregat (tanpa data pelanggan) dikirim ke penyedia AI untuk dibuatkan penjelasan. Penyedia mengenakan biaya per pemakaian.',
+            ],
+            'ai_cloud_send_menu_names' => [
+                'group' => 'AI Cloud', 'type' => 'boolean', 'label' => 'Sertakan nama menu dan bahan',
+                'default' => true, 'rules' => ['boolean'],
+                'description' => 'Bila dimatikan, nama menu/bahan diganti kode (Menu 1, Bahan 1) sebelum dikirim.',
+            ],
             'receipt_footer' => [
                 'group' => 'Struk', 'type' => 'string', 'label' => 'Catatan kaki struk',
                 'default' => 'Terima kasih atas kunjungan Anda', 'rules' => ['nullable', 'string', 'max:200'],
