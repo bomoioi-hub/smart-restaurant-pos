@@ -18,6 +18,7 @@ use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -31,6 +32,13 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Carbon::setLocale(config('app.locale'));
+
+        // Di hosting yang memutus HTTPS di proxy depan (misalnya hosting gratis), PHP
+        // dapat melihat permintaan sebagai http sehingga tautan CSS/JS menjadi http dan
+        // diblokir browser. Bila APP_URL memakai https di production, paksa skema https.
+        if ($this->app->isProduction() && str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
         Paginator::useBootstrapFive();
 
         // Alias polimorfik yang stabil (tidak bergantung nama kelas) untuk resep dan ledger.
