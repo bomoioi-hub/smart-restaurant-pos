@@ -16,7 +16,7 @@ Semua perubahan penting pada proyek ini dicatat di file ini. Format mengikuti [K
 - Manajemen pengguna: daftar dengan pencarian dan filter, tambah, ubah, hapus (soft delete), dengan perlindungan agar sistem selalu memiliki minimal satu Super Admin aktif.
 - Pengaturan sistem (identitas usaha, pajak PBJT, service charge, pembulatan tunai, struk) dengan nilai desimal tanpa floating point.
 - Audit log append-only untuk login, logout, login gagal, perubahan pengguna, hak akses, pengaturan, dan password, lengkap dengan data sebelum/sesudah, IP, dan user agent.
-- 83 test otomatis (autentikasi, rate limit, CSRF, RBAC, XSS, manajemen pengguna, pengaturan, audit log, seeder) yang lulus pada SQLite dan MariaDB.
+- 88 test otomatis (autentikasi, rate limit, CSRF, RBAC, XSS, manajemen pengguna, pengaturan, audit log, seeder) yang lulus pada SQLite dan MariaDB.
 - GitHub Actions: lint PHP, Composer validate, Pint, test matriks PHP 8.3/8.4 × SQLite/MariaDB, uji migration fresh/rollback, Composer audit, Gitleaks, dependency review, dan Dependabot.
 - Skrip Windows `scripts/setup.bat` dan `scripts/start-pos.bat`.
 - Lisensi GPL-3.0-or-later.
