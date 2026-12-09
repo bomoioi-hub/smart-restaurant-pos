@@ -4,6 +4,22 @@ Semua perubahan penting pada proyek ini dicatat di file ini. Format mengikuti [K
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-09 — Phase 9: Penguatan keamanan dan backup
+
+### Ditambahkan
+- Backup database tanpa `mysqldump`: format NDJSON terkompresi gzip, snapshot konsisten pada MySQL/MariaDB, checksum SHA-256 (file `.sha256` pendamping), hanya struktur untuk tabel sementara (sessions, cache, jobs), dan izin file 0600.
+- Verifikasi backup (checksum, keterbacaan, kecocokan jumlah tabel/baris) lewat web dan `php artisan pos:backup:verify`.
+- Restore lewat terminal `php artisan pos:restore`: konfirmasi `PULIHKAN`, mode pemeliharaan, backup pengaman otomatis, data dimasukkan dengan query berparameter, riwayat backup dipertahankan, dan driver harus sama.
+- `php artisan pos:backup [--type] [--prune=N]`; skrip `scripts/backup-now.bat` dan `scripts/register-backup-task.bat` (backup harian lewat Windows Task Scheduler, menyimpan 30 file terbaru).
+- Menu Sistem → Backup & Keamanan (permission `backup.manage`): buat, verifikasi, dan unduh backup. Setiap unduhan dicatat di audit log.
+- Pemeriksaan kesiapan keamanan (web dan `php artisan pos:security-check`): mode/debug, `APP_KEY`, akun root tanpa password, password awal, PIN penyetuju, umur backup, lokasi backup, `.env` terekspos, cookie sesi, migration, folder storage, dan kunci AI.
+- Middleware header keamanan: CSP (sumber lokal saja, `object-src 'none'`, `frame-ancestors 'self'`), `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP, `Cache-Control: no-store` untuk halaman login, dan HSTS pada HTTPS. Diperiksa di 14 halaman utama dengan browser: tidak ada pelanggaran CSP.
+- Migration `backup_histories`; dokumentasi `docs/BACKUP.md`; panduan membuat user database khusus di XAMPP.
+- 10 test baru (total 297), termasuk siklus backup–ubah–restore–bandingkan di SQLite dan MariaDB dengan data berisi tanda kutip, baris baru, dan unicode.
+
+### Diubah
+- CI: `actions/checkout` v7, `actions/setup-python` v7, `gitleaks/gitleaks-action` v3, `actions/dependency-review-action` v5 (runtime Node 24). Dependabot menahan PHPUnit 13 karena membutuhkan PHP 8.4.
+
 ## [0.8.0] - 2026-12-09 — Phase 8: Insight bisnis dan AI cloud
 
 ### Ditambahkan

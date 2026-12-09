@@ -78,6 +78,18 @@ Menu **Insight Bisnis** selalu dapat membuat ringkasan lokal tanpa internet. Int
 
 Setelah uji coba selesai, ubah `APP_ENV=production` dan `APP_DEBUG=false` di `.env`, jalankan `php artisan optimize`, lalu login sebagai Super Admin dan lengkapi menu **Pengaturan**: nama usaha, alamat, NPWPD, tarif pajak dan service charge sesuai perda setempat, serta lebar kertas struk.
 
+**Akun database khusus.** XAMPP bawaan memakai user `root` tanpa password, sehingga program apa pun di komputer itu dapat membaca seluruh data. Buka `http://localhost/phpmyadmin` → tab **SQL**, lalu jalankan perintah berikut. Ganti `PASSWORD-KUAT` dengan password acak panjang.
+
+```sql
+CREATE USER 'srpos'@'localhost' IDENTIFIED BY 'PASSWORD-KUAT';
+GRANT ALL PRIVILEGES ON smart_restaurant_pos.* TO 'srpos'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+Setelah itu isi `DB_USERNAME=srpos` dan `DB_PASSWORD=PASSWORD-KUAT` di `.env`, lalu jalankan `php artisan config:clear`. Sebaiknya beri juga password pada user `root` lewat phpMyAdmin (**User accounts**). Setelah itu, ubah juga password di `C:\xampp\phpMyAdmin\config.inc.php` agar phpMyAdmin tetap bisa login.
+
+**Pemeriksaan keamanan dan backup.** Buka **Sistem → Backup & Keamanan** atau jalankan `php artisan pos:security-check`. Perbaiki setiap butir berstatus Gagal sebelum kasir dipakai, lalu jadwalkan backup harian dengan `scripts\register-backup-task.bat` (lihat [BACKUP.md](BACKUP.md)). Bila aplikasi dibuka lewat HTTPS, isi juga `SESSION_SECURE_COOKIE=true`.
+
 ## Troubleshooting
 
 **"Your PHP version does not satisfy that requirement" saat composer install.** XAMPP Anda memakai PHP di bawah 8.3. Pasang XAMPP versi baru, atau pastikan Composer menunjuk ke `php.exe` yang benar dengan `composer -V` dan `where php`.

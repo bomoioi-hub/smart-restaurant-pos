@@ -388,7 +388,7 @@ erDiagram
         string error }
 ```
 
-Tabel `holidays` dan `promotions` menyimpan kalender hari libur dan periode promosi sebagai fitur model. Registri `ai_models` menyimpan satu baris per pelatihan per target; model lama dinonaktifkan, bukan dihapus, dan galat setiap kandidat (baseline maupun ML) disimpan di `ai_model_metrics` agar perbandingannya selalu dapat diperiksa. Penjelasan metode ada di [AI.md](AI.md). Tabel `backup_histories` mencatat setiap backup beserta checksum validasinya (Phase 9).
+Tabel `holidays` dan `promotions` menyimpan kalender hari libur dan periode promosi sebagai fitur model. Registri `ai_models` menyimpan satu baris per pelatihan per target; model lama dinonaktifkan, bukan dihapus, dan galat setiap kandidat (baseline maupun ML) disimpan di `ai_model_metrics` agar perbandingannya selalu dapat diperiksa. Penjelasan metode ada di [AI.md](AI.md). Tabel `backup_histories` mencatat setiap backup beserta checksum SHA-256, jumlah tabel dan baris, waktu verifikasi, serta waktu dipulihkan; file backup sendiri disimpan di luar database dan di luar Git (lihat [BACKUP.md](BACKUP.md)).
 
 ## Status Implementasi
 
@@ -402,4 +402,4 @@ Tabel `holidays` dan `promotions` menyimpan kalender hari libur dan periode prom
 | 6 | expense_categories, expenses | Diimplementasikan |
 | 7 | holidays, promotions, ai_models, ai_model_metrics, ai_forecasts, ai_prediction_logs | Diimplementasikan |
 | 8 | ai_insights | Diimplementasikan |
-| 9 | backup_histories | Rancangan |
+| 9 | backup_histories | Diimplementasikan |
