@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Support\PermissionCatalog;
+use Database\Seeders\ExpenseCategorySeeder;
 use Database\Seeders\IngredientUnitSeeder;
 use Database\Seeders\PaymentMethodSeeder;
 use Database\Seeders\RolePermissionSeeder;
@@ -18,7 +19,7 @@ abstract class FeatureTestCase extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed([RolePermissionSeeder::class, SettingSeeder::class, IngredientUnitSeeder::class, PaymentMethodSeeder::class]);
+        $this->seed([RolePermissionSeeder::class, SettingSeeder::class, IngredientUnitSeeder::class, PaymentMethodSeeder::class, ExpenseCategorySeeder::class]);
     }
 
     protected function userWithRole(string $role = PermissionCatalog::CASHIER, array $attributes = []): User

@@ -48,7 +48,7 @@ class UserManagementTest extends FeatureTestCase
         $this->assertNotSame('RahasiaKuat1', $user->getRawOriginal('password'));
         $this->assertTrue($user->must_change_password);
 
-        $log = AuditLog::where('event', 'created')->where('auditable_id', $user->id)->firstOrFail();
+        $log = AuditLog::where('event', 'created')->where('auditable_type', $user->getMorphClass())->where('auditable_id', $user->id)->firstOrFail();
         $this->assertSame($admin->id, $log->user_id);
         $this->assertArrayNotHasKey('password', $log->new_values);
         $this->assertSame('siti.kasir', $log->new_values['username']);
@@ -86,7 +86,7 @@ class UserManagementTest extends FeatureTestCase
         $this->assertSame('Baru', $user->name);
         $this->assertSame($oldHash, $user->password);
 
-        $log = AuditLog::where('event', 'updated')->where('auditable_id', $user->id)->latest('id')->firstOrFail();
+        $log = AuditLog::where('event', 'updated')->where('auditable_type', $user->getMorphClass())->where('auditable_id', $user->id)->latest('id')->firstOrFail();
         $this->assertSame('Lama', $log->old_values['name']);
         $this->assertSame('Baru', $log->new_values['name']);
     }
