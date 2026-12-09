@@ -1,0 +1,81 @@
+# Panduan Instalasi (Windows + XAMPP)
+
+Panduan ini menjelaskan pemasangan SMART RESTAURANT POS pada satu komputer Windows yang berperan sebagai server outlet. Perangkat kasir lain (tablet atau laptop) cukup membuka aplikasi melalui browser di jaringan lokal yang sama. Bagian AI service (Python/FastAPI) akan ditambahkan pada Phase 7 dan belum diperlukan saat ini.
+
+## 1. Prasyarat
+
+Laravel 13 membutuhkan PHP 8.3 atau lebih baru, sehingga unduh XAMPP untuk Windows dengan **PHP 8.3 atau 8.4** dari apachefriends.org. Pasang juga Composer dari getcomposer.org (saat instalasi, arahkan ke `C:\xampp\php\php.exe`) dan Git dari git-scm.com. Setelah XAMPP terpasang, buka `C:\xampp\php\php.ini`, pastikan baris `extension=intl`, `extension=zip`, `extension=gd`, dan `extension=fileinfo` tidak diawali titik koma, lalu restart Apache.
+
+## 2. Mengaktifkan Apache dan MySQL
+
+Buka **XAMPP Control Panel** dan klik **Start** pada Apache dan MySQL hingga keduanya berwarna hijau. Apache sebenarnya hanya dibutuhkan untuk phpMyAdmin bila Anda memakai server bawaan Laravel (`start-pos.bat`); pemakaian Apache sebagai server aplikasi dijelaskan di bagian 7.
+
+## 3. Mengunduh Kode
+
+```bat
+cd C:\xampp\htdocs
+git clone https://github.com/bomoioi-hub/smart-restaurant-pos.git
+cd smart-restaurant-pos
+```
+
+## 4. Instalasi Otomatis
+
+Jalankan `scripts\setup.bat`. Skrip ini memeriksa versi PHP dan Composer, membuat `.env` dari `.env.example`, memasang dependensi, membuat `APP_KEY`, membuat database `smart_restaurant_pos` (tekan Enter saat diminta password bila user `root` XAMPP tanpa password), menjalankan migration dan seeder, lalu menautkan folder storage. Bila XAMPP tidak berada di `C:\xampp`, jalankan dahulu `set XAMPP_DIR=D:\xampp` di Command Prompt yang sama.
+
+**Catat password Super Admin** yang tercetak di layar oleh seeder. Password itu hanya ditampilkan sekali dan wajib diganti saat login pertama. Bila Anda ingin menentukan password awal sendiri, isi `ADMIN_INITIAL_PASSWORD` di `.env` sebelum menjalankan seeder, lalu kosongkan kembali setelahnya.
+
+## 5. Instalasi Manual (alternatif)
+
+Bila skrip gagal atau Anda ingin memahami tiap langkah: salin `.env.example` menjadi `.env` dan sesuaikan `DB_DATABASE`, `DB_USERNAME`, serta `DB_PASSWORD`; buat database melalui phpMyAdmin (`http://localhost/phpmyadmin`) dengan collation `utf8mb4_unicode_ci`; lalu jalankan:
+
+```bat
+composer install
+php artisan key:generate
+php artisan migrate --seed
+php artisan storage:link
+```
+
+## 6. Menjalankan Aplikasi
+
+Jalankan `scripts\start-pos.bat` lalu buka `http://localhost:8000`. Dari tablet di jaringan yang sama, buka `http://ALAMAT-IP-KOMPUTER:8000` (cek alamat IP dengan perintah `ipconfig`). Izinkan akses jaringan privat ketika Windows Firewall bertanya. Server ini hanya untuk jaringan lokal outlet; jangan membukanya ke internet.
+
+## 7. Menjalankan lewat Apache (opsional)
+
+Untuk pemakaian harian tanpa jendela Command Prompt, arahkan Apache ke folder `public`. Tambahkan di `C:\xampp\apache\conf\extra\httpd-vhosts.conf`:
+
+```apache
+<VirtualHost *:80>
+    ServerName pos.local
+    DocumentRoot "C:/xampp/htdocs/smart-restaurant-pos/public"
+    <Directory "C:/xampp/htdocs/smart-restaurant-pos/public">
+        AllowOverride All
+        Require all granted
+    </Directory>
+</VirtualHost>
+```
+
+Tambahkan `127.0.0.1 pos.local` ke `C:\Windows\System32\drivers\etc\hosts` (buka Notepad sebagai Administrator), ubah `APP_URL=http://pos.local` di `.env`, lalu restart Apache.
+
+## 8. Pengaturan untuk Operasional
+
+Setelah uji coba selesai, ubah `APP_ENV=production` dan `APP_DEBUG=false` di `.env`, jalankan `php artisan optimize`, lalu login sebagai Super Admin dan lengkapi menu **Pengaturan**: nama usaha, alamat, NPWPD, tarif pajak dan service charge sesuai perda setempat, serta lebar kertas struk.
+
+## Troubleshooting
+
+**"Your PHP version does not satisfy that requirement" saat composer install.** XAMPP Anda memakai PHP di bawah 8.3. Pasang XAMPP versi baru, atau pastikan Composer menunjuk ke `php.exe` yang benar dengan `composer -V` dan `where php`.
+
+**"SQLSTATE[HY000] [2002] No connection could be made".** MySQL belum dijalankan di XAMPP Control Panel, atau port 3306 dipakai aplikasi lain. Start MySQL dan periksa `DB_PORT` di `.env`.
+
+**"SQLSTATE[HY000] [1049] Unknown database".** Database belum dibuat. Buat lewat phpMyAdmin dengan nama yang sama dengan `DB_DATABASE`.
+
+**"SQLSTATE[HY000] [1045] Access denied for user 'root'".** Password MySQL tidak sama dengan `DB_PASSWORD` di `.env`. Pada XAMPP bawaan, user `root` tidak memiliki password sehingga `DB_PASSWORD` dikosongkan.
+
+**"Specified key was too long" saat migration.** Versi MySQL/MariaDB terlalu lama. Gunakan MariaDB 10.6+ atau MySQL 8 yang ada di XAMPP terbaru.
+
+**Halaman error 419 "Sesi kedaluwarsa".** Halaman login dibiarkan terlalu lama atau cookie diblokir. Muat ulang halaman; bila sering terjadi dari tablet, pastikan `APP_URL` dan alamat yang dibuka sama.
+
+**"Terlalu banyak percobaan login".** Pembatasan aktif setelah 5 kali gagal. Tunggu satu menit. Bila password Super Admin hilang, jalankan `php artisan tinker` lalu `App\Models\User::where('username','admin')->first()->update(['password' => 'PasswordBaru123', 'must_change_password' => true]);`.
+
+**Tampilan tanpa gaya (CSS tidak termuat).** Aplikasi tidak dibuka dari folder `public` (misalnya `http://localhost/smart-restaurant-pos/`). Gunakan `start-pos.bat` atau virtual host pada bagian 7.
+
+**"Class ... not found" setelah memperbarui kode.** Jalankan `composer install` dan `php artisan optimize:clear`.

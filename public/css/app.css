@@ -1,0 +1,88 @@
+/* SMART RESTAURANT POS — tema dasar (charcoal, putih, abu muda, emerald, amber, merah) */
+@font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("../vendor/inter/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 500; font-display: swap; src: url("../vendor/inter/inter-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("../vendor/inter/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 700; font-display: swap; src: url("../vendor/inter/inter-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+    --srp-charcoal: #16181d;
+    --srp-charcoal-2: #22252c;
+    --srp-gray-50: #f6f7f9;
+    --srp-gray-200: #e4e6ea;
+    --srp-gray-500: #6b7280;
+    --srp-emerald: #059669;
+    --srp-emerald-dark: #047857;
+    --srp-amber: #d97706;
+    --srp-red: #dc2626;
+    --srp-sidebar-w: 248px;
+    --bs-body-font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --bs-body-bg: var(--srp-gray-50);
+    --bs-body-color: #1f2329;
+    --bs-primary: var(--srp-emerald);
+    --bs-primary-rgb: 5, 150, 105;
+    --bs-link-color: var(--srp-emerald-dark);
+    --bs-link-color-rgb: 4, 120, 87;
+    --bs-border-color: var(--srp-gray-200);
+    --bs-border-radius: .6rem;
+}
+
+.form-control, .form-select { background-color: #fff; }
+.btn { white-space: nowrap; }
+
+body { font-feature-settings: "tnum" 1; -webkit-font-smoothing: antialiased; }
+
+.btn-primary { --bs-btn-bg: var(--srp-emerald); --bs-btn-border-color: var(--srp-emerald); --bs-btn-hover-bg: var(--srp-emerald-dark); --bs-btn-hover-border-color: var(--srp-emerald-dark); --bs-btn-active-bg: var(--srp-emerald-dark); --bs-btn-disabled-bg: var(--srp-emerald); }
+.btn-dark { --bs-btn-bg: var(--srp-charcoal); --bs-btn-border-color: var(--srp-charcoal); }
+.text-amber { color: var(--srp-amber) !important; }
+.form-check-input:checked { background-color: var(--srp-emerald); border-color: var(--srp-emerald); }
+.form-control:focus, .form-select:focus, .form-check-input:focus { border-color: #6ee7b7; box-shadow: 0 0 0 .2rem rgba(5, 150, 105, .15); }
+
+/* Tata letak */
+.srp-sidebar { position: fixed; inset: 0 auto 0 0; width: var(--srp-sidebar-w); background: var(--srp-charcoal); color: #c9ccd3; display: flex; flex-direction: column; z-index: 1040; transition: transform .2s ease; }
+.srp-brand { display: flex; align-items: center; gap: .6rem; padding: 1.1rem 1.25rem; color: #fff; font-weight: 700; letter-spacing: .02em; text-decoration: none; font-size: .9rem; white-space: nowrap; border-bottom: 1px solid rgba(255,255,255,.06); }
+.srp-brand .srp-logo { width: 34px; height: 34px; border-radius: .55rem; background: var(--srp-emerald); display: grid; place-items: center; font-size: 1.05rem; }
+.srp-brand small { display: block; font-weight: 500; font-size: .7rem; color: #8b909a; letter-spacing: .08em; }
+.srp-nav { padding: .75rem .65rem; overflow-y: auto; flex: 1; }
+.srp-nav-label { font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: #6f747e; padding: .9rem .75rem .35rem; }
+.srp-nav a { display: flex; align-items: center; gap: .7rem; padding: .62rem .75rem; border-radius: .5rem; color: #c9ccd3; text-decoration: none; font-weight: 500; font-size: .92rem; min-height: 44px; }
+.srp-nav a:hover { background: var(--srp-charcoal-2); color: #fff; }
+.srp-nav a.active { background: rgba(5, 150, 105, .16); color: #34d399; }
+.srp-nav a i { font-size: 1.05rem; width: 1.2rem; text-align: center; }
+.srp-main { margin-left: var(--srp-sidebar-w); min-height: 100vh; display: flex; flex-direction: column; }
+.srp-topbar { position: sticky; top: 0; z-index: 1030; background: rgba(255,255,255,.92); backdrop-filter: blur(6px); border-bottom: 1px solid var(--srp-gray-200); padding: .7rem 1.5rem; display: flex; align-items: center; gap: 1rem; }
+.srp-content { padding: 1.5rem; flex: 1; }
+.srp-page-title { font-size: 1.35rem; font-weight: 700; margin: 0; }
+.srp-page-sub { color: var(--srp-gray-500); font-size: .9rem; margin: .15rem 0 0; }
+.srp-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--srp-charcoal); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: .85rem; }
+
+.card { --bs-card-bg: #fff; --bs-card-cap-bg: #fff; border: 1px solid var(--srp-gray-200); box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
+.card-header { background: #fff; border-bottom: 1px solid var(--srp-gray-200); font-weight: 600; }
+.table > :not(caption) > * > * { padding: .75rem .9rem; }
+.table thead th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--srp-gray-500); font-weight: 600; background: #fafbfc; }
+.badge-soft-success { background: #d1fae5; color: #065f46; }
+.badge-soft-secondary { background: #eceef1; color: #4b5563; }
+.badge-soft-warning { background: #fef3c7; color: #92400e; }
+.badge-soft-danger { background: #fee2e2; color: #991b1b; }
+.srp-kv dt { color: var(--srp-gray-500); font-weight: 500; font-size: .85rem; }
+.srp-kv dd { margin-bottom: .6rem; }
+pre.srp-json { background: var(--srp-charcoal); color: #e5e7eb; padding: 1rem; border-radius: .5rem; font-size: .8rem; max-height: 420px; overflow: auto; }
+
+/* Login */
+.srp-auth { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
+.srp-auth-hero { background: var(--srp-charcoal); color: #fff; padding: 3rem; display: flex; flex-direction: column; justify-content: space-between; }
+.srp-auth-hero h1 { font-weight: 700; font-size: 2.1rem; line-height: 1.2; }
+.srp-auth-form { display: grid; place-items: center; padding: 2rem; background: #fff; }
+.srp-auth-form .inner { width: 100%; max-width: 380px; }
+.form-control-lg, .btn-lg { min-height: 48px; }
+
+/* Toast */
+.srp-toasts { position: fixed; top: 1rem; right: 1rem; z-index: 1080; }
+
+@media (max-width: 991.98px) {
+    .srp-sidebar { transform: translateX(-100%); }
+    .srp-sidebar.show { transform: none; box-shadow: 0 0 40px rgba(0,0,0,.35); }
+    .srp-main { margin-left: 0; }
+    .srp-auth { grid-template-columns: 1fr; }
+    .srp-auth-hero { display: none; }
+    .srp-content { padding: 1rem; }
+}
