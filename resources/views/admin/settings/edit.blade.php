@@ -2,7 +2,7 @@
 @section('title', 'Pengaturan')
 @section('subtitle', 'Identitas usaha, pajak, service charge, dan struk.')
 @section('content')
-<form method="POST" action="{{ route('admin.settings.update') }}" novalidate>
+<form method="POST" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data" novalidate>
     @csrf @method('PUT')
     <div class="row g-3">
         @foreach ($groups as $group => $definitions)
@@ -40,6 +40,12 @@
             </div>
         @endforeach
     </div>
+    <div class="card mt-3"><div class="card-header">Logo usaha (struk &amp; invoice)</div><div class="card-body row g-3 align-items-center">
+        <div class="col-md-2">@if ($logo)<img src="{{ asset('storage/'.$logo) }}" alt="Logo" class="img-fluid border rounded">@else<span class="text-secondary small">Belum ada logo</span>@endif</div>
+        <div class="col-md-6"><input type="file" class="form-control @error('logo') is-invalid @enderror" name="logo" accept="image/png,image/jpeg">
+            <div class="form-text">PNG/JPG maks. 1 MB. Logo dicetak hitam-putih di printer thermal.</div>
+            @if ($logo)<div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="remove_logo" value="1" id="remove_logo"><label class="form-check-label" for="remove_logo">Hapus logo</label></div>@endif</div>
+    </div></div>
     <button class="btn btn-primary mt-4" type="submit"><i class="bi bi-check2 me-1"></i>Simpan pengaturan</button>
 </form>
 @endsection

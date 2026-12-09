@@ -128,7 +128,7 @@ erDiagram
         decimal waste_percentage }
 ```
 
-Resep bersifat polimorfik: produk memiliki resep dasar, varian dapat memiliki resep pengganti, dan topping/modifier memiliki resep tambahan. Setiap perubahan resep membuat **versi baru** (`version` + 1) dan menonaktifkan versi lama, sehingga pemakaian bahan pada penjualan lampau tetap merujuk resep yang berlaku saat itu.
+Kolom `recipes.recipeable_type` memakai alias stabil `product`, `product_variant`, dan `product_modifier` (morph map), bukan nama kelas PHP. Resep bersifat polimorfik: produk memiliki resep dasar, varian dapat memiliki resep pengganti, dan topping/modifier memiliki resep tambahan. Setiap perubahan resep membuat **versi baru** (`version` + 1) dan menonaktifkan versi lama, sehingga pemakaian bahan pada penjualan lampau tetap merujuk resep yang berlaku saat itu.
 
 ## ERD 3 — Inventori dan Pembelian (Phase 2 & 5)
 
@@ -183,14 +183,17 @@ erDiagram
         timestamp occurred_at }
     stock_opnames { bigint id PK
         string number UK
-        string status "draft|finalized"
+        string status "draft|finalized|cancelled"
+        date count_date
         bigint finalized_by FK }
     stock_opname_items { bigint id PK
         bigint stock_opname_id FK
         bigint ingredient_id FK
         decimal system_qty
         decimal counted_qty
-        decimal difference }
+        decimal difference
+        decimal unit_cost
+        decimal value_difference }
     suppliers { bigint id PK
         string name
         string phone
@@ -199,19 +202,36 @@ erDiagram
     purchases { bigint id PK
         string po_number UK
         bigint supplier_id FK
-        string status "draft|ordered|partial|received|cancelled"
+        string status "draft|ordered|partially_received|received|cancelled"
         string invoice_number
+        date due_date
         bigint total_amount
-        string payment_status }
+        bigint returned_amount
+        bigint paid_amount
+        string payment_status "unpaid|partial|paid" }
     purchase_items { bigint id PK
         bigint purchase_id FK
         bigint ingredient_id FK
-        decimal ordered_qty
-        decimal received_qty
         bigint unit_id FK
-        decimal unit_price
+        decimal quantity
+        decimal factor_to_base
+        bigint unit_price
+        decimal received_quantity
+        decimal returned_quantity }
+    purchase_receipts { bigint id PK
+        string receipt_number UK
+        bigint purchase_id FK
+        string status "draft|validated|cancelled"
+        bigint validated_by FK }
+    purchase_receipt_items { bigint id PK
+        bigint purchase_receipt_id FK
+        bigint purchase_item_id FK
+        decimal quantity_base
+        decimal unit_cost_base
         date expiry_date }
 ```
+
+Pada modul pembelian (Phase 5), `purchase_items` menyimpan salinan `factor_to_base` saat PO dibuat sehingga perubahan konversi satuan di kemudian hari tidak mengubah arti PO lama. `unit_price` disimpan dalam Rupiah per satuan pembelian (mis. per kg) dan dibagi faktor menjadi `unit_cost_base` (Rupiah per gram) saat barang diterima. Utang supplier dihitung sebagai nilai barang yang sudah diterima dikurangi retur dan pembayaran, bukan dari total PO, sehingga PO yang baru diterima sebagian hanya menimbulkan utang atas barang yang benar-benar datang. Movement dari penerimaan, retur, dan opname merujuk dokumennya melalui `reference_type` (`purchase_receipt`, `purchase_return`, `stock_opname`).
 
 Jenis movement (`type`) yang valid adalah `opening`, `purchase_receipt`, `sale`, `sale_reversal`, `adjustment_in`, `adjustment_out`, `waste`, `expired`, `opname`, dan `purchase_return`. Kolom `current_stock` dan `average_cost` pada `ingredients` adalah saldo turunan yang hanya diperbarui oleh `StockService` dalam transaksi yang sama dengan penulisan movement; nilai saldo harus selalu sama dengan penjumlahan `quantity` ledger, dan pengujian otomatis memverifikasi invarian ini.
 
@@ -295,7 +315,7 @@ erDiagram
         timestamp served_at }
 ```
 
-Tabel pendukung lainnya pada domain ini adalah `payment_methods` (tunai, transfer, QRIS; kolom `is_cash`), `refunds` dan `refund_items`, `shift_transactions` (cash in, cash out, pengeluaran kas), `table_sessions`, serta `document_sequences` (kunci + tanggal + nomor terakhir, dikunci `FOR UPDATE` saat menerbitkan nomor pesanan, PO, atau opname agar tidak ada nomor ganda).
+Tabel `authorizations` menyimpan setiap persetujuan atasan (diskon, void, refund) sebagai token sekali pakai berbentuk hash beserta pemberi persetujuan, kasir yang meminta, pesanan, dan waktu dipakai. Kolom `order_items.stock_snapshot` menyimpan kebutuhan bahan per unit dan biaya satuannya saat stok dikurangi, sehingga void, refund, dan split bill dapat mengembalikan stok dengan jumlah dan biaya yang persis sama walaupun resep berubah setelahnya. Tabel pendukung lainnya pada domain ini adalah `payment_methods` (tunai, transfer, QRIS; kolom `is_cash`), `refunds` dan `refund_items`, `shift_transactions` (cash in, cash out, pengeluaran kas), `table_sessions`, serta `document_sequences` (kunci + tanggal + nomor terakhir, dikunci `FOR UPDATE` saat menerbitkan nomor pesanan, PO, atau opname agar tidak ada nomor ganda).
 
 ## ERD 5 — Keuangan dan AI (Phase 6–8)
 
@@ -303,59 +323,68 @@ Tabel pendukung lainnya pada domain ini adalah `payment_methods` (tunai, transfe
 erDiagram
     expense_categories ||--o{ expenses : ""
     users ||--o{ expenses : ""
-    ai_model_registry ||--o{ forecasts : ""
-    forecasts ||--o{ forecast_metrics : ""
-    ai_model_registry ||--o{ ai_prediction_logs : ""
+    ai_models ||--o{ ai_model_metrics : ""
+    ai_models ||--o{ ai_forecasts : ""
+    products ||--o{ ai_models : ""
+    users ||--o{ ai_prediction_logs : ""
     expenses { bigint id PK
+        string expense_number UK
         bigint expense_category_id FK
         date expense_date
         bigint amount
+        string payment_method "cash|transfer|other"
         string description
-        string receipt_path
-        bigint cashier_shift_id FK "jika dari kas laci" }
-    ai_model_registry { bigint id PK
-        string model_key "revenue|stock"
-        string algorithm
-        string version
-        date dataset_start
-        date dataset_end
-        json metrics "MAE, RMSE, MAPE"
-        timestamp trained_at
+        bigint shift_transaction_id FK "jika dari kas laci, unik"
+        string status "recorded|cancelled"
+        string cancel_reason }
+    ai_models { bigint id PK
+        uuid run_id
+        string target "revenue|product:{id}"
+        bigint product_id FK
+        string status "ok|limited|insufficient"
+        string algorithm "naive|seasonal_naive_7|moving_average_28|random_forest|xgboost"
+        string algorithm_kind "baseline|ml"
+        date data_start
+        date data_end
+        int n_days
+        int folds
+        decimal wape
+        decimal mae
+        decimal skill_vs_seasonal_naive
+        json interval "level, n_residuals, holdout_coverage"
         bool is_active }
-    forecasts { bigint id PK
-        bigint ai_model_registry_id FK
-        string target_type "revenue|ingredient"
-        bigint target_id
+    ai_model_metrics { bigint id PK
+        bigint ai_model_id FK
+        string candidate
+        decimal mae
+        decimal rmse
+        decimal wape
+        decimal bias }
+    ai_forecasts { bigint id PK
+        bigint ai_model_id FK
         date forecast_date
-        int horizon_days
-        decimal predicted_value
-        decimal lower_bound "nullable bila data terbatas"
-        decimal upper_bound
-        string data_status "ok|limited" }
-    forecast_metrics { bigint id PK
-        bigint forecast_id FK
-        string metric
-        decimal value }
+        decimal yhat
+        decimal lower "null bila data uji kurang"
+        decimal upper }
     ai_prediction_logs { bigint id PK
-        string source "local|cloud"
-        string endpoint
-        json request_summary
-        json response_summary
-        int latency_ms
-        string status }
+        string action
+        string status "success|failed"
+        int duration_ms
+        int series_count
+        string error }
 ```
 
-Tabel `holidays` dan `promotions` menyimpan kalender hari libur dan periode promosi sebagai fitur model, sedangkan `backup_histories` mencatat setiap backup beserta checksum validasinya (Phase 9).
+Tabel `holidays` dan `promotions` menyimpan kalender hari libur dan periode promosi sebagai fitur model. Registri `ai_models` menyimpan satu baris per pelatihan per target; model lama dinonaktifkan, bukan dihapus, dan galat setiap kandidat (baseline maupun ML) disimpan di `ai_model_metrics` agar perbandingannya selalu dapat diperiksa. Penjelasan metode ada di [AI.md](AI.md). Tabel `backup_histories` mencatat setiap backup beserta checksum validasinya (Phase 9).
 
 ## Status Implementasi
 
 | Phase | Tabel | Status |
 |---|---|---|
 | 1 | roles, permissions, role_permissions, users, system_settings, audit_logs, sessions, cache, jobs | Diimplementasikan |
-| 2 | categories, products, product_variants, product_modifiers, product_availability_schedules, ingredient_categories, ingredient_units, ingredients, ingredient_unit_conversions, ingredient_movements, recipes, recipe_items, suppliers | Rancangan |
-| 3 | dining_tables, customers, payment_methods, orders, order_items, order_item_modifiers, payments, refunds, refund_items, cashier_shifts, shift_transactions, document_sequences | Rancangan |
-| 4 | kitchen_orders, kitchen_order_items, table_sessions | Rancangan |
-| 5 | purchases, purchase_items, purchase_receipts, purchase_receipt_items, supplier_payments, purchase_returns, purchase_return_items, stock_opnames, stock_opname_items | Rancangan |
-| 6 | expense_categories, expenses | Rancangan |
-| 7–8 | ai_model_registry, forecasts, forecast_metrics, ai_prediction_logs, holidays, promotions | Rancangan |
+| 2 | categories, products, product_variants, product_modifiers, product_availability_schedules, ingredient_categories, ingredient_units, ingredients, ingredient_unit_conversions, ingredient_movements, recipes, recipe_items, suppliers | Diimplementasikan |
+| 3 | dining_tables (dasar), customers (dasar), payment_methods, orders, order_items, order_item_modifiers, payments, refunds, refund_items, cashier_shifts, shift_transactions, document_sequences, authorizations | Diimplementasikan |
+| 4 | kitchen_orders, kitchen_order_items, table_sessions (+ orders.merged_into_order_id) | Diimplementasikan |
+| 5 | purchases, purchase_items, purchase_receipts, purchase_receipt_items, supplier_payments, purchase_returns, purchase_return_items, stock_opnames, stock_opname_items | Diimplementasikan |
+| 6 | expense_categories, expenses | Diimplementasikan |
+| 7 | holidays, promotions, ai_models, ai_model_metrics, ai_forecasts, ai_prediction_logs | Diimplementasikan |
 | 9 | backup_histories | Rancangan |

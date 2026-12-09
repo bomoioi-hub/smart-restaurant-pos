@@ -4,6 +4,101 @@ Semua perubahan penting pada proyek ini dicatat di file ini. Format mengikuti [K
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-09 — Phase 7: AI lokal
+
+### Ditambahkan
+- Layanan `ai-engine` (Python 3.11+, FastAPI) yang berjalan di 127.0.0.1:8001, memakai kunci API (dibandingkan dengan `hmac.compare_digest`), tidak menyimpan data ke disk, dan mematikan dokumentasi interaktif.
+- Pembentukan fitur tanpa kebocoran data: lag minimal = horizon dibulatkan ke kelipatan 7, rata-rata bergulir dari deret yang sudah digeser, plus fitur kalender (hari, akhir pekan, tanggal gajian, libur, promo).
+- Lima kandidat: naive, seasonal naive mingguan, rata-rata 28 hari, Random Forest, dan XGBoost (opsional). Pemilihan berdasarkan WAPE pada backtest rolling origin (maksimal 5 fold); ML hanya dipakai bila mengalahkan baseline.
+- Status kecukupan data: < 28 hari tanpa prakiraan, 28–83 hari hanya baseline, ≥ 84 hari ML ikut diuji.
+- Rentang 80% dari sebaran galat backtest, disertai cakupan aktual pada fold terakhir; tidak ditampilkan bila galat < 30.
+- Halaman Prakiraan AI: status layanan, grafik aktual vs prakiraan dengan rentang, akurasi dibanding "sama dengan minggu lalu", prakiraan porsi 15 menu terlaris, perkiraan kebutuhan bahan dan hari ketahanan stok, serta riwayat proses. Halaman detail model menampilkan perbandingan seluruh kandidat.
+- Pengelolaan hari libur dan periode promo sebagai fitur model.
+- Registri model (`ai_models`, `ai_model_metrics`, `ai_forecasts`) dan log proses (`ai_prediction_logs`); model lama dinonaktifkan, bukan dihapus.
+- Perintah `php artisan ai:train`; skrip Windows `scripts/setup-ai.bat` (memasang paket dan membuat kunci acak) dan `scripts/start-ai.bat`.
+- Dokumentasi metode beserta rujukan di `docs/AI.md`.
+- 19 test Python (fitur tanpa kebocoran, backtest, status data, rentang, API) dan 8 test Laravel (agregasi tanpa pajak dan tanpa hari ini, isi permintaan hanya tanggal-angka, registri, kegagalan layanan, kebutuhan bahan, hak akses, kasir tidak pernah memanggil AI). Total test Laravel 280.
+
+## [0.6.0] - 2026-12-09 — Phase 6: Dashboard, pengeluaran, pelanggan, laporan
+
+### Ditambahkan
+- Dashboard (permission `dashboard.view`): pendapatan dan pesanan hari ini dibanding kemarin, pesanan berjalan, shift terbuka, grafik penjualan 30 hari, komposisi metode bayar, menu terlaris 7 hari, stok di bawah minimum, dan utang supplier yang jatuh tempo dalam 7 hari. Ringkasan laba bulan berjalan hanya tampil untuk pemegang `reports.financial`.
+- Laporan penjualan (`reports.view`): rincian tagihan (penjualan kotor, diskon, service charge, pajak, pembulatan, refund), penjualan harian, per menu, per kategori, per metode bayar, per kasir, per jenis pesanan, dan jam ramai.
+- Laporan laba rugi (`reports.financial`): pendapatan bersih tanpa pajak, HPP, laba kotor, selisih persediaan, pengeluaran per kategori, laba bersih, dan margin. Definisinya didokumentasikan di spesifikasi teknis.
+- Ekspor PDF (A4) dan Excel (.xlsx, nilai uang sebagai angka) untuk kedua laporan; setiap ekspor dicatat di audit log.
+- Pengeluaran operasional dengan kategori yang dapat dikelola, nomor EX-, pembatalan beralasan (tidak pernah dihapus), dan filter periode/kategori/status.
+- Pengeluaran kas di shift kasir otomatis menjadi pengeluaran berkategori; nominalnya terkunci agar tetap cocok dengan kas shift.
+- Data pelanggan: daftar dengan pencarian dan urutan (belanja terbesar, kunjungan terbanyak, terakhir datang), detail dengan statistik kunjungan, total belanja, menu favorit, dan riwayat pesanan; tambah/ubah/hapus (soft delete, riwayat pesanan tetap utuh).
+- Migration `expense_categories` dan `expenses`; seeder 12 kategori pengeluaran bawaan.
+- Dependensi baru: `phpoffice/phpspreadsheet` 5.x (MIT) dan Chart.js 4.6.3 (MIT, disimpan lokal di `public/vendor/chartjs`).
+- 10 test baru (total 272), termasuk rekonsiliasi laba rugi terhadap hitungan manual, pemisahan pajak pada refund, batas periode, isi file PDF/Excel, dan hak akses.
+
+### Diperbaiki
+- Filter tanggal pada kolom `date` kini memakai perbandingan tanggal, sehingga data pada hari batas (mis. jatuh tempo atau kedaluwarsa tepat hari ini) tidak terlewat di SQLite.
+- Dua test audit log kini mencocokkan jenis data (`auditable_type`), bukan hanya ID.
+
+### Belum termasuk
+- Poin loyalitas pelanggan belum diaktifkan karena aturan dan nilai tukarnya belum diputuskan.
+
+## [0.5.0] - 2026-12-09 — Phase 5: Pembelian dan persediaan
+
+### Ditambahkan
+- Purchase order: draft yang dapat diubah, tandai sudah dipesan (terkunci), batal dengan alasan (hanya bila belum ada penerimaan tervalidasi), cetak PO A4, satuan pembelian per bahan (mis. kg untuk bahan bersatuan gram) dengan faktor konversi yang disalin ke PO.
+- Penerimaan barang: jumlah diterima per baris, surat jalan, tanggal kedaluwarsa, penerimaan sebagian, penolakan kelebihan terima (termasuk draft yang belum divalidasi). **Stok hanya bertambah saat penerimaan divalidasi** oleh pemegang `purchases.receive`; harga beli memperbarui biaya rata-rata bergerak.
+- Faktur supplier (nomor, tanggal, jatuh tempo), pembayaran supplier (tunai/transfer/lainnya, tidak boleh melebihi sisa utang), status bayar otomatis, dan halaman Utang Supplier yang diurutkan menurut jatuh tempo.
+- Retur ke supplier: mengurangi stok dan utang; retur tidak boleh melebihi barang yang diterima.
+- Penyesuaian stok: waste, kedaluwarsa, stok keluar, stok masuk (dengan harga opsional), alasan wajib, satuan bebas sesuai konversi bahan.
+- Stock opname: lembar hitung (semua bahan atau per kategori), simpan sementara, finalisasi yang menghitung selisih terhadap stok saat finalisasi, nilai selisih, lembar hitung cetak tanpa angka stok sistem, satu draft aktif.
+- Kartu stok (ledger) seluruh bahan dengan filter bahan, jenis, dan tanggal beserta ringkasan nilai per jenis; laporan barang mendekati kedaluwarsa.
+- Migration `purchases`, `purchase_items`, `purchase_receipts`, `purchase_receipt_items`, `supplier_payments`, `purchase_returns`, `purchase_return_items`, `stock_opnames`, `stock_opname_items`; nomor dokumen PO-, GR-, SP-, RT-, SO-.
+- 10 test baru (total 262) untuk siklus pembelian lengkap, validasi penerimaan, aturan batal, penyesuaian stok, opname, dan hak akses.
+
+## [0.4.0] - 2026-12-09 — Phase 4: Kitchen Display System dan manajemen meja
+
+### Ditambahkan
+- Kitchen Display System layar penuh: kolom Menunggu, Dimasak, Siap; pesanan masuk otomatis (polling 4 detik), nomor pesanan, jenis/meja, waktu dan durasi pengerjaan berjalan, catatan dan topping, penanda terlambat (> 15 menit), bunyi saat tiket baru, status hanya maju satu langkah (pending → cooking → ready → served).
+- Kitchen Order Ticket untuk printer thermal 58/80 mm; tiket tambahan bila item ditambahkan ke open bill.
+- Kasir melihat status dapur di daftar pesanan aktif dan mendapat notifikasi saat pesanan siap disajikan.
+- Papan meja: status tersedia/terisi/dipesan/dibersihkan, pindah meja, gabung meja (tagihan digabung, kedua meja tercatat), reservasi, tandai selesai dibersihkan, dan riwayat pemakaian per meja dengan durasi.
+- Setelah lunas meja berstatus "dibersihkan" sampai ditandai tersedia oleh staf.
+- Void otomatis mengikuti status dapur: item yang belum dimasak dikembalikan ke stok, yang sudah dimasak dicatat sebagai waste; tiket dapur pesanan yang di-void dibatalkan.
+- Migration `kitchen_orders`, `kitchen_order_items`, `table_sessions`, kolom `orders.merged_into_order_id`, status pesanan `merged`.
+- 12 test baru (total 252) untuk dapur, durasi, void otomatis, sesi meja, pindah dan gabung meja.
+
+### Diubah
+- Meja yang pesanannya lunas kini berstatus "dibersihkan" (sebelumnya langsung "tersedia").
+
+## [0.3.0] - 2026-12-09 — Phase 3: Kasir, pembayaran, shift, struk
+
+### Ditambahkan
+- Halaman kasir layar sentuh terpisah dari back office: kategori, pencarian/scan barcode, foto menu, varian, topping/modifier, catatan item, jumlah, dine-in/takeaway/delivery, pilihan meja, pelanggan (nama panggilan atau terdaftar).
+- Alur pesanan: tahan (stok belum berkurang), lanjutkan, kirim ke dapur (stok berkurang sesuai resep dan diblokir bila kurang), tambah item ke open bill, split bill, void dengan otorisasi, refund penuh/sebagian dengan otorisasi.
+- Pembayaran tunai (dengan tombol uang cepat dan kembalian), transfer, QRIS (nomor referensi wajib), split payment, dan pembayaran sebagian.
+- Keputusan bisnis: **semua diskon (item maupun transaksi) wajib disetujui** pemegang permission baru `discounts.approve` (Owner, Manager, Super Admin) melalui username + PIN; token persetujuan sekali pakai, berlaku 5 menit, terikat pada kasir dan jenis aksi, dengan pembatasan percobaan PIN.
+- PIN otorisasi (hash) yang diatur sendiri oleh pengguna di halaman Ganti Password.
+- Shift kasir: buka dengan modal awal, kas masuk/keluar/pengeluaran kas, tutup shift dengan kas aktual dan selisih, laporan shift per metode pembayaran.
+- Struk thermal 58/80 mm (cetak browser, cetak otomatis opsional), PDF struk, PDF invoice A4, logo usaha di pengaturan.
+- Riwayat dan detail pesanan dengan HPP per item, riwayat pembayaran, refund, dan jejak persetujuan.
+- Meja (daftar dasar; status terisi/tersedia otomatis), pelanggan dasar, metode pembayaran, nomor dokumen harian tanpa duplikasi.
+- Migration `authorizations`, `orders`, `order_items`, `order_item_modifiers`, `payments`, `refunds`, `refund_items`, `cashier_shifts`, `shift_transactions`, `dining_tables`, `customers`, `payment_methods`, `document_sequences`, kolom PIN pada `users`.
+- 57 test baru (total 240) mencakup rumus finansial dan pembulatan, stok, otorisasi, void, refund proporsional, shift, struk, PDF, dan hak akses.
+
+## [0.2.0] - 2026-12-09 — Phase 2: Master data, menu, bahan baku, supplier, resep
+
+### Ditambahkan
+- Migration `ingredient_units`, `ingredient_categories`, `suppliers`, `ingredients`, `ingredient_unit_conversions`, `ingredient_movements`, `categories`, `products`, `product_variants`, `product_modifiers`, `product_availability_schedules`, `recipes`, `recipe_items`.
+- Satuan standar (g, kg, ons, ml, l, pcs, lusin) dan satuan kemasan (pack, botol, dus, karton, sachet, butir) yang faktornya ditetapkan per bahan. Konversi lintas dimensi tanpa faktor khusus ditolak.
+- `StockService` sebagai satu-satunya pintu perubahan saldo bahan: kunci baris, tolak saldo negatif, biaya rata-rata tertimbang bergerak, ledger append-only, dan audit untuk pergerakan manual. Pemeriksaan kecukupan stok (`assertAvailable`) disiapkan untuk POS Phase 3.
+- Manajemen bahan baku dengan stok awal (harga diinput per satuan pilihan lalu dikonversi ke harga per satuan dasar), stok minimum/maksimum, supplier utama, lead time, konversi satuan khusus, riwayat ledger, dan filter stok menipis.
+- Manajemen menu: kategori, SKU, barcode opsional, foto (unggahan tervalidasi, nama file acak), harga jual, status ketersediaan, varian dengan selisih harga dan satu default, topping/modifier, dan jadwal ketersediaan per hari dan jam.
+- Resep berversi untuk produk, varian (menggantikan resep dasar), dan topping/modifier (menambah bahan), dengan persentase waste, recipe costing per bahan, HPP dan margin per menu, serta riwayat versi.
+- Supplier dengan kontak, lead time, dan soft delete.
+- `DemoDataSeeder` (manual) berisi contoh Cafe Latte sesuai master prompt.
+- 95 test baru (total 183) termasuk skenario Cafe Latte, rata-rata bergerak, invarian ledger, konversi satuan, unggahan foto, dan matriks hak akses Phase 2.
+
+### Diubah
+- Audit log mencatat nilai "sesudah" setelah cast model sehingga sebanding dengan nilai "sebelum".
+
 ## [0.1.0] - 2026-12-09 — Phase 1: Fondasi
 
 ### Ditambahkan
