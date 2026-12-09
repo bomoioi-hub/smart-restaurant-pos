@@ -4,6 +4,21 @@ Semua perubahan penting pada proyek ini dicatat di file ini. Format mengikuti [K
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-09 — Phase 4: Kitchen Display System dan manajemen meja
+
+### Ditambahkan
+- Kitchen Display System layar penuh: kolom Menunggu, Dimasak, Siap; pesanan masuk otomatis (polling 4 detik), nomor pesanan, jenis/meja, waktu dan durasi pengerjaan berjalan, catatan dan topping, penanda terlambat (> 15 menit), bunyi saat tiket baru, status hanya maju satu langkah (pending → cooking → ready → served).
+- Kitchen Order Ticket untuk printer thermal 58/80 mm; tiket tambahan bila item ditambahkan ke open bill.
+- Kasir melihat status dapur di daftar pesanan aktif dan mendapat notifikasi saat pesanan siap disajikan.
+- Papan meja: status tersedia/terisi/dipesan/dibersihkan, pindah meja, gabung meja (tagihan digabung, kedua meja tercatat), reservasi, tandai selesai dibersihkan, dan riwayat pemakaian per meja dengan durasi.
+- Setelah lunas meja berstatus "dibersihkan" sampai ditandai tersedia oleh staf.
+- Void otomatis mengikuti status dapur: item yang belum dimasak dikembalikan ke stok, yang sudah dimasak dicatat sebagai waste; tiket dapur pesanan yang di-void dibatalkan.
+- Migration `kitchen_orders`, `kitchen_order_items`, `table_sessions`, kolom `orders.merged_into_order_id`, status pesanan `merged`.
+- 12 test baru (total 252) untuk dapur, durasi, void otomatis, sesi meja, pindah dan gabung meja.
+
+### Diubah
+- Meja yang pesanannya lunas kini berstatus "dibersihkan" (sebelumnya langsung "tersedia").
+
 ## [0.3.0] - 2026-12-09 — Phase 3: Kasir, pembayaran, shift, struk
 
 ### Ditambahkan
