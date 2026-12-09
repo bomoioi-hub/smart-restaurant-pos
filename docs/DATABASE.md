@@ -327,6 +327,7 @@ erDiagram
     ai_models ||--o{ ai_forecasts : ""
     products ||--o{ ai_models : ""
     users ||--o{ ai_prediction_logs : ""
+    users ||--o{ ai_insights : ""
     expenses { bigint id PK
         string expense_number UK
         bigint expense_category_id FK
@@ -366,6 +367,19 @@ erDiagram
         decimal yhat
         decimal lower "null bila data uji kurang"
         decimal upper }
+    ai_insights { bigint id PK
+        date period_start
+        date period_end
+        string facts_hash
+        json facts "angka agregat saja"
+        text local_text
+        string route "local|cloud|fallback"
+        string provider
+        string model
+        text cloud_text
+        json unverified_numbers
+        int input_tokens
+        int output_tokens }
     ai_prediction_logs { bigint id PK
         string action
         string status "success|failed"
@@ -387,4 +401,5 @@ Tabel `holidays` dan `promotions` menyimpan kalender hari libur dan periode prom
 | 5 | purchases, purchase_items, purchase_receipts, purchase_receipt_items, supplier_payments, purchase_returns, purchase_return_items, stock_opnames, stock_opname_items | Diimplementasikan |
 | 6 | expense_categories, expenses | Diimplementasikan |
 | 7 | holidays, promotions, ai_models, ai_model_metrics, ai_forecasts, ai_prediction_logs | Diimplementasikan |
+| 8 | ai_insights | Diimplementasikan |
 | 9 | backup_histories | Rancangan |

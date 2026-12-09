@@ -88,6 +88,10 @@ Pembelian bahan ke supplier tidak dicatat sebagai pengeluaran karena bahan masuk
 
 Prakiraan dibuat oleh layanan `ai-engine` dan dipicu manual (menu Prakiraan AI atau `php artisan ai:train`), tidak terjadwal otomatis. Laravel mengirim hanya angka agregat harian: penjualan tanpa pajak dan porsi per menu untuk 15 menu terlaris 90 hari terakhir, sampai hari kemarin. Layanan memilih model terbaik di antara tiga baseline dan dua model pohon berdasarkan WAPE pada backtest rolling origin, menolak membuat prakiraan bila data kurang dari 28 hari, dan hanya menguji model machine learning setelah 84 hari. Rentang ketidakpastian berasal dari galat backtest dan hanya ditampilkan bila galatnya cukup banyak, disertai cakupan aktual pada data uji terakhir. Kebutuhan bahan dihitung dari prakiraan porsi × resep dasar dan merupakan saran, bukan pembelian otomatis. Rincian dan rujukan ada di [AI.md](AI.md).
 
+### Insight bisnis dan AI cloud
+
+Insight dibuat atas permintaan pemegang `ai.manage` untuk periode 7 hari sampai kemarin, dibanding 7 hari sebelumnya. Insight lokal berbasis aturan selalu dibuat dan tidak memerlukan internet. Interpretasi cloud hanya dipakai bila (1) pemilik mengaktifkan izin di aplikasi, (2) `AI_CLOUD_API_KEY` diisi, dan (3) batas harian (`AI_CLOUD_DAILY_LIMIT`, bawaan 20) belum tercapai. Yang dikirim adalah ringkasan angka agregat dan, bila diizinkan, nama menu/bahan; data pelanggan, nama kasir, nomor transaksi, dan kredensial tidak pernah dikirim. Pemilik dapat melihat isi data sebelum mengizinkan. Fakta yang sama dalam satu hari tidak dikirim ulang. Setiap angka dalam teks cloud dicocokkan otomatis dengan data; angka yang tidak cocok ditampilkan sebagai peringatan. Bila cloud gagal (jaringan, kunci, kuota), sistem menyimpan insight lokal beserta alasannya. Tidak ada alur kasir yang memanggil AI cloud.
+
 ## 7. Konversi Satuan
 
 Setiap bahan memiliki satu **satuan dasar** dalam salah satu dimensi: massa (gram), volume (mililiter), atau hitungan (pcs). Satuan lain dalam dimensi yang sama dikonversi dengan faktor tetap (1 kg = 1000 g, 1 L = 1000 ml). Konversi lintas dimensi atau satuan kemasan (misalnya 1 karton susu = 12 × 1000 ml, atau 1 butir telur ≈ 60 g) didefinisikan per bahan pada tabel `ingredient_unit_conversions`. Seluruh saldo dan ledger disimpan dalam satuan dasar; konversi hanya terjadi pada saat input dan tampilan. Persentase waste pada resep menaikkan kebutuhan bahan: `kebutuhan = qty_resep × (1 + waste% / 100)`.
@@ -132,7 +136,7 @@ Aplikasi harus berjalan di Windows dengan XAMPP tanpa koneksi internet untuk sem
 
 ## 10. Hal yang Masih Perlu Diputuskan
 
-Beberapa aturan bisnis belum ditetapkan dan akan dikonfirmasi pada phase terkait: apakah loyalty point diaktifkan dan nilai tukarnya (modul pelanggan Phase 6 sudah tersedia tanpa poin; kolom `customers.loyalty_points` disiapkan tetapi belum dipakai sampai aturannya diputuskan), format nomor pesanan (bawaan: `ORD-YYMMDD-0001`, reset harian), dan penyedia Cloud AI yang akan dipakai (Phase 8).
+Beberapa aturan bisnis belum ditetapkan dan akan dikonfirmasi pada phase terkait: apakah loyalty point diaktifkan dan nilai tukarnya (modul pelanggan Phase 6 sudah tersedia tanpa poin; kolom `customers.loyalty_points` disiapkan tetapi belum dipakai sampai aturannya diputuskan), format nomor pesanan (bawaan: `ORD-YYMMDD-0001`, reset harian), dan penyedia Cloud AI. Untuk yang terakhir, Phase 8 memakai Anthropic Claude (`claude-haiku-5-5`) sebagai driver bawaan karena belum ada keputusan; penyedia lain dapat ditambahkan sebagai driver tanpa mengubah bagian lain, dan fitur ini nonaktif sampai pemilik mengizinkan serta mengisi API key sendiri.
 
 ## Referensi
 

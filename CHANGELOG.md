@@ -4,6 +4,20 @@ Semua perubahan penting pada proyek ini dicatat di file ini. Format mengikuti [K
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-09 — Phase 8: Insight bisnis dan AI cloud
+
+### Ditambahkan
+- Menu Insight Bisnis: ringkasan 7 hari terakhir dibanding minggu sebelumnya (pendapatan, pesanan, hari ramai/sepi, menu naik/turun, laba dan margin, selisih persediaan, pengeluaran, stok kritis, prakiraan, utang jatuh tempo).
+- Insight lokal berbasis aturan yang selalu tersedia tanpa internet.
+- Interpretasi AI cloud opsional melalui antarmuka driver (`CloudAiDriver`) dengan driver bawaan Anthropic Claude (`claude-haiku-5-5`, dapat diganti di `.env`).
+- Hybrid routing dan fallback: cloud hanya dipakai bila pemilik mengizinkan, API key terisi, dan batas harian (bawaan 20) belum tercapai. Bila gagal, insight lokal tetap disimpan beserta alasannya.
+- Hanya angka agregat yang dikirim; data pelanggan, nama kasir, nomor transaksi, dan kredensial tidak pernah dikirim. Pemilik dapat mempratinjau data dan memilih mengganti nama menu/bahan dengan kode.
+- Pemeriksa angka (`NumberVerifier`) yang menandai angka dalam teks AI cloud yang tidak cocok dengan data.
+- Fakta yang sama pada hari yang sama tidak dikirim ulang; jumlah token dicatat untuk memantau biaya.
+- Pengaturan `ai_cloud_enabled` (bawaan mati) dan `ai_cloud_send_menu_names`; variabel `.env` `AI_CLOUD_*`.
+- Migration `ai_insights`.
+- 7 test baru (total 287), termasuk pemeriksaan bahwa nama/telepon/catatan pelanggan dan nama kasir tidak ikut terkirim, fallback saat jaringan putus atau kunci ditolak, batas harian, pratinjau data, dan hak akses.
+
 ## [0.7.0] - 2026-12-09 — Phase 7: AI lokal
 
 ### Ditambahkan
