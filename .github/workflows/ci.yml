@@ -133,7 +133,7 @@ jobs:
       - name: Composer audit (kerentanan dependensi)
         run: composer audit
       - name: Gitleaks (pemindaian secret)
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
