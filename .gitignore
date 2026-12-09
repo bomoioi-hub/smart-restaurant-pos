@@ -20,6 +20,9 @@ secrets/
 *.db
 backups/
 storage/backups/
+# File backup aplikasi (Phase 9) tidak boleh masuk repositori
+*.ndjson.gz
+*.ndjson.gz.sha256
 storage/app/private/
 storage/app/public/*
 !storage/app/public/.gitignore
