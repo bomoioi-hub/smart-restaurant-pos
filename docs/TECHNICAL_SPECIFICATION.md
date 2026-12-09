@@ -34,11 +34,13 @@ Jika stok lama bernilai nol atau negatif, biaya rata-rata baru sama dengan harga
 
 **Stok tidak cukup memblokir transaksi.** Pesanan tidak dapat dikirim ke dapur maupun dibayar bila ada bahan yang stoknya tidak cukup menurut resep. Kasir melihat daftar bahan yang kurang beserta jumlah kekurangannya. Konsekuensinya, saldo stok bahan tidak pernah negatif karena penjualan, dan akurasi data stok (stock opname rutin, penerimaan barang yang tepat waktu) menjadi prasyarat operasional. Manager dapat menonaktifkan sementara sebuah menu bila bahannya habis.
 
+**Semua diskon wajib disetujui manager.** Diskon item maupun diskon transaksi, berapa pun nilainya, hanya tersimpan bila disetujui pengguna yang memiliki permission `discounts.approve` (bawaan: Owner, Manager, Super Admin). Kasir memanggil atasan, atasan memasukkan username dan PIN di perangkat kasir, lalu sistem menerbitkan token persetujuan sekali pakai yang berlaku 5 menit, terikat pada kasir peminta dan jenis aksinya. Pengguna yang sendiri memiliki permission tersebut tidak perlu token; persetujuannya tetap tercatat atas namanya. Mekanisme yang sama dipakai untuk void (`orders.void`) dan refund (`orders.refund`). Percobaan PIN dibatasi 5 kali per menit per kasir dan setiap kegagalan dicatat di audit log.
+
 ## 4. Konvensi Uang dan Pembulatan
 
 Semua nilai uang pada dokumen transaksi (harga jual, subtotal, diskon, pajak, service charge, total, pembayaran, kembalian, pengeluaran, nilai pembelian) disimpan sebagai **BIGINT dalam satuan Rupiah utuh**. Rupiah dalam praktik transaksi tidak memakai pecahan sen, sehingga integer menghindari kesalahan floating point tanpa kehilangan presisi. Biaya per satuan dasar bahan (misalnya Rp 0,2750 per gram) disimpan sebagai `DECIMAL(18,4)`, dan kuantitas bahan sebagai `DECIMAL(18,4)` dalam satuan dasar. Perhitungan desimal di PHP memakai `brick/math`; tipe `float` dilarang untuk uang dan kuantitas stok.
 
-Pembulatan pajak dan service charge dilakukan **per transaksi** (bukan per item) ke Rupiah terdekat dengan aturan *half up*. Pembulatan tunai ke pecahan tertentu (misalnya kelipatan Rp 100) bersifat opsional melalui pengaturan dan dicatat terpisah sebagai `rounding_amount` agar laporan omzet tetap dapat direkonsiliasi.
+Pembulatan pajak dan service charge dilakukan **per transaksi** (bukan per item) ke Rupiah terdekat dengan aturan *half up*. Pembulatan total ke kelipatan tertentu (Rp 100, 500, atau 1.000; half-up) bersifat opsional melalui pengaturan dan dicatat terpisah sebagai `rounding_amount` agar laporan omzet tetap dapat direkonsiliasi. Pada implementasi v0.3.0 pembulatan diterapkan pada total tagihan apa pun metode bayarnya, karena satu tagihan dapat dibayar dengan beberapa metode sekaligus.
 
 ## 5. Rumus Transaksi
 
@@ -64,7 +66,7 @@ Pesanan melewati status `draft` → `held` (opsional, tunda) → `submitted` (di
 
 Stok bahan **dikurangi saat pesanan disubmit**, bukan saat dibayar, karena pada saat itulah dapur mulai memakai bahan. Pengecekan kecukupan stok (keputusan blokir di atas) dilakukan pada langkah yang sama di dalam satu database transaction dengan `SELECT … FOR UPDATE` pada baris bahan, sehingga dua kasir yang menjual bersamaan tidak dapat sama-sama lolos dengan stok yang sama. Pesanan yang ditahan (`held`) belum mengurangi stok.
 
-Void (pembatalan) pesanan yang sudah disubmit memerlukan otorisasi pengguna dengan izin `orders.void`, wajib disertai alasan, dan membuat movement pembalik (`sale_reversal`) hanya untuk item yang belum mulai dimasak; item yang sudah dimasak dicatat sebagai waste. Refund atas pesanan yang sudah dibayar memerlukan izin `orders.refund`, mencatat pembayaran negatif, dan memberikan pilihan eksplisit apakah stok dikembalikan. Transaksi yang sudah dibayar tidak pernah dihapus secara fisik; statusnya berubah dan seluruh riwayat tetap tersimpan.
+Void (pembatalan) hanya untuk pesanan yang belum dibayar, memerlukan persetujuan pemegang `orders.void`, dan wajib disertai alasan. Petugas memilih apakah bahan dikembalikan ke stok (movement `sale_reversal` dengan biaya saat terjual) atau terbuang (pasangan `sale_reversal` + `waste`, sehingga stok tetap berkurang tetapi tercatat sebagai waste). Mulai Phase 4 pilihan ini akan mengikuti status dapur tiap item. Refund atas pesanan lunas memerlukan persetujuan pemegang `orders.refund`, dapat penuh atau per item, mencatat baris pembayaran bertipe `refund`, dan memberikan pilihan eksplisit apakah stok dikembalikan. Nilai refund dialokasikan proporsional terhadap total akhir (termasuk diskon transaksi, service charge, pajak, dan pembulatan) dengan metode sisa terbesar; refund terakhir sebuah baris mengambil sisa alokasinya sehingga refund penuh selalu sama persis dengan total dibayar. Transaksi yang sudah dibayar tidak pernah dihapus secara fisik; statusnya berubah dan seluruh riwayat tetap tersimpan.
 
 ## 7. Konversi Satuan
 
@@ -83,7 +85,8 @@ Setiap pengguna memiliki tepat satu peran. Hak akses diperiksa per *permission*,
 | dashboard.view | ✓ | ✓ | ✓ | | | |
 | pos.access, shifts.manage | ✓ | | ✓ | ✓ | | |
 | orders.view | ✓ | ✓ | ✓ | ✓ | | |
-| orders.discount | ✓ | | ✓ | ✓ | | |
+| orders.discount (mengajukan diskon) | ✓ | | ✓ | ✓ | | |
+| discounts.approve (menyetujui diskon) | ✓ | ✓ | ✓ | | | |
 | orders.void, orders.refund | ✓ | ✓ | ✓ | | | |
 | shifts.view_all | ✓ | ✓ | ✓ | | | |
 | tables.manage | ✓ | | ✓ | ✓ | | |
@@ -109,7 +112,7 @@ Aplikasi harus berjalan di Windows dengan XAMPP tanpa koneksi internet untuk sem
 
 ## 10. Hal yang Masih Perlu Diputuskan
 
-Beberapa aturan bisnis belum ditetapkan dan akan dikonfirmasi pada phase terkait: kebijakan diskon maksimum yang boleh diberikan kasir tanpa otorisasi (Phase 3), apakah loyalty point diaktifkan dan nilai tukarnya (Phase 3), format nomor pesanan (bawaan: `ORD-YYMMDD-0001`, reset harian), dan penyedia Cloud AI yang akan dipakai (Phase 8).
+Beberapa aturan bisnis belum ditetapkan dan akan dikonfirmasi pada phase terkait: apakah loyalty point diaktifkan dan nilai tukarnya (Phase 6, bersama modul pelanggan), format nomor pesanan (bawaan: `ORD-YYMMDD-0001`, reset harian), dan penyedia Cloud AI yang akan dipakai (Phase 8).
 
 ## Referensi
 

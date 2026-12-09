@@ -60,6 +60,14 @@ Tambahkan `127.0.0.1 pos.local` ke `C:\Windows\System32\drivers\etc\hosts` (buka
 
 Untuk mencoba aplikasi tanpa mengetik data dari nol, jalankan `php artisan db:seed --class=DemoDataSeeder`. Perintah ini membuat beberapa bahan baku dengan stok awal, menu Cafe Latte (sesuai contoh resep di master prompt) lengkap dengan varian dan topping, serta Es Coklat. Semua kode data contoh diawali `DEMO-`. Jangan jalankan di database operasional yang sudah berisi data nyata.
 
+## 7b. Printer struk thermal
+
+Aplikasi mencetak struk melalui dialog cetak browser, sehingga printer thermal 58 mm atau 80 mm cukup terpasang sebagai printer Windows dengan driver dari pabrikannya. Atur lebar kertas di menu **Pengaturan → Struk**, lalu pada percobaan cetak pertama pilih printer thermal, ukuran kertas sesuai driver (mis. "80mm x Receipt"), margin **None**, skala **100%**, dan matikan header/footer browser. Di Google Chrome atau Microsoft Edge, pengaturan ini diingat untuk cetakan berikutnya. Bila "cetak otomatis" aktif, jendela struk terbuka dan dialog cetak muncul segera setelah pembayaran. Untuk arsip atau dikirim ke pelanggan, tersedia PDF struk dan PDF invoice A4 di halaman detail pesanan. Pencetakan langsung tanpa dialog (ESC/POS melalui aplikasi perantara seperti QZ Tray) belum termasuk versi ini.
+
+## 7c. Persiapan sebelum kasir dipakai
+
+Buat minimal satu meja (menu **Meja**) bila melayani dine-in. Setiap manager dan owner perlu mengatur **PIN persetujuan** di menu profil → Ganti password, karena semua diskon, pembatalan, dan refund yang dilakukan kasir memerlukan username dan PIN mereka. Kasir membuka shift dengan modal awal sebelum halaman kasir dapat dipakai, dan menutup shift dengan menghitung uang di laci di akhir giliran.
+
 ## 8. Pengaturan untuk Operasional
 
 Setelah uji coba selesai, ubah `APP_ENV=production` dan `APP_DEBUG=false` di `.env`, jalankan `php artisan optimize`, lalu login sebagai Super Admin dan lengkapi menu **Pengaturan**: nama usaha, alamat, NPWPD, tarif pajak dan service charge sesuai perda setempat, serta lebar kertas struk.

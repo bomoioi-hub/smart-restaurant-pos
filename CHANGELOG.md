@@ -4,6 +4,21 @@ Semua perubahan penting pada proyek ini dicatat di file ini. Format mengikuti [K
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-09 — Phase 3: Kasir, pembayaran, shift, struk
+
+### Ditambahkan
+- Halaman kasir layar sentuh terpisah dari back office: kategori, pencarian/scan barcode, foto menu, varian, topping/modifier, catatan item, jumlah, dine-in/takeaway/delivery, pilihan meja, pelanggan (nama panggilan atau terdaftar).
+- Alur pesanan: tahan (stok belum berkurang), lanjutkan, kirim ke dapur (stok berkurang sesuai resep dan diblokir bila kurang), tambah item ke open bill, split bill, void dengan otorisasi, refund penuh/sebagian dengan otorisasi.
+- Pembayaran tunai (dengan tombol uang cepat dan kembalian), transfer, QRIS (nomor referensi wajib), split payment, dan pembayaran sebagian.
+- Keputusan bisnis: **semua diskon (item maupun transaksi) wajib disetujui** pemegang permission baru `discounts.approve` (Owner, Manager, Super Admin) melalui username + PIN; token persetujuan sekali pakai, berlaku 5 menit, terikat pada kasir dan jenis aksi, dengan pembatasan percobaan PIN.
+- PIN otorisasi (hash) yang diatur sendiri oleh pengguna di halaman Ganti Password.
+- Shift kasir: buka dengan modal awal, kas masuk/keluar/pengeluaran kas, tutup shift dengan kas aktual dan selisih, laporan shift per metode pembayaran.
+- Struk thermal 58/80 mm (cetak browser, cetak otomatis opsional), PDF struk, PDF invoice A4, logo usaha di pengaturan.
+- Riwayat dan detail pesanan dengan HPP per item, riwayat pembayaran, refund, dan jejak persetujuan.
+- Meja (daftar dasar; status terisi/tersedia otomatis), pelanggan dasar, metode pembayaran, nomor dokumen harian tanpa duplikasi.
+- Migration `authorizations`, `orders`, `order_items`, `order_item_modifiers`, `payments`, `refunds`, `refund_items`, `cashier_shifts`, `shift_transactions`, `dining_tables`, `customers`, `payment_methods`, `document_sequences`, kolom PIN pada `users`.
+- 57 test baru (total 240) mencakup rumus finansial dan pembulatan, stok, otorisasi, void, refund proporsional, shift, struk, PDF, dan hak akses.
+
 ## [0.2.0] - 2026-12-09 — Phase 2: Master data, menu, bahan baku, supplier, resep
 
 ### Ditambahkan

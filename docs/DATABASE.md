@@ -295,7 +295,7 @@ erDiagram
         timestamp served_at }
 ```
 
-Tabel pendukung lainnya pada domain ini adalah `payment_methods` (tunai, transfer, QRIS; kolom `is_cash`), `refunds` dan `refund_items`, `shift_transactions` (cash in, cash out, pengeluaran kas), `table_sessions`, serta `document_sequences` (kunci + tanggal + nomor terakhir, dikunci `FOR UPDATE` saat menerbitkan nomor pesanan, PO, atau opname agar tidak ada nomor ganda).
+Tabel `authorizations` menyimpan setiap persetujuan atasan (diskon, void, refund) sebagai token sekali pakai berbentuk hash beserta pemberi persetujuan, kasir yang meminta, pesanan, dan waktu dipakai. Kolom `order_items.stock_snapshot` menyimpan kebutuhan bahan per unit dan biaya satuannya saat stok dikurangi, sehingga void, refund, dan split bill dapat mengembalikan stok dengan jumlah dan biaya yang persis sama walaupun resep berubah setelahnya. Tabel pendukung lainnya pada domain ini adalah `payment_methods` (tunai, transfer, QRIS; kolom `is_cash`), `refunds` dan `refund_items`, `shift_transactions` (cash in, cash out, pengeluaran kas), `table_sessions`, serta `document_sequences` (kunci + tanggal + nomor terakhir, dikunci `FOR UPDATE` saat menerbitkan nomor pesanan, PO, atau opname agar tidak ada nomor ganda).
 
 ## ERD 5 — Keuangan dan AI (Phase 6–8)
 
@@ -353,7 +353,7 @@ Tabel `holidays` dan `promotions` menyimpan kalender hari libur dan periode prom
 |---|---|---|
 | 1 | roles, permissions, role_permissions, users, system_settings, audit_logs, sessions, cache, jobs | Diimplementasikan |
 | 2 | categories, products, product_variants, product_modifiers, product_availability_schedules, ingredient_categories, ingredient_units, ingredients, ingredient_unit_conversions, ingredient_movements, recipes, recipe_items, suppliers | Diimplementasikan |
-| 3 | dining_tables, customers, payment_methods, orders, order_items, order_item_modifiers, payments, refunds, refund_items, cashier_shifts, shift_transactions, document_sequences | Rancangan |
+| 3 | dining_tables (dasar), customers (dasar), payment_methods, orders, order_items, order_item_modifiers, payments, refunds, refund_items, cashier_shifts, shift_transactions, document_sequences, authorizations | Diimplementasikan |
 | 4 | kitchen_orders, kitchen_order_items, table_sessions | Rancangan |
 | 5 | purchases, purchase_items, purchase_receipts, purchase_receipt_items, supplier_payments, purchase_returns, purchase_return_items, stock_opnames, stock_opname_items | Rancangan |
 | 6 | expense_categories, expenses | Rancangan |
