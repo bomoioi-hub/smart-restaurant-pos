@@ -18,7 +18,7 @@ secrets/
 *.sqlite
 *.sqlite3
 *.db
-backups/
+/backups/
 storage/backups/
 # File backup aplikasi (Phase 9) tidak boleh masuk repositori
 *.ndjson.gz
