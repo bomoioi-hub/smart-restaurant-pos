@@ -28,6 +28,9 @@ class Order extends Model
         self::VOID => 'Dibatalkan', self::REFUNDED => 'Direfund', self::PARTIALLY_REFUNDED => 'Refund sebagian', self::MERGED => 'Digabung',
     ];
 
+    /** Status pesanan yang sudah menjadi pendapatan (lunas, termasuk yang kemudian direfund). */
+    public const REVENUE_STATUSES = [self::PAID, self::REFUNDED, self::PARTIALLY_REFUNDED];
+
     public const TYPES = ['dine_in' => 'Dine-in', 'takeaway' => 'Takeaway', 'delivery' => 'Delivery'];
 
     protected $guarded = ['id'];

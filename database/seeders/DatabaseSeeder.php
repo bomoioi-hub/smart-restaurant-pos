@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             SettingSeeder::class,
             IngredientUnitSeeder::class,
             PaymentMethodSeeder::class,
+            ExpenseCategorySeeder::class,
             SuperAdminSeeder::class,
         ]);
     }

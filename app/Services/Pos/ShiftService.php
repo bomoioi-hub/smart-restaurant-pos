@@ -9,6 +9,7 @@ use App\Models\Payment;
 use App\Models\ShiftTransaction;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\Finance\ExpenseService;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -49,7 +50,7 @@ class ShiftService
         });
     }
 
-    public function addTransaction(CashierShift $shift, string $type, int $amount, string $description, User $user): ShiftTransaction
+    public function addTransaction(CashierShift $shift, string $type, int $amount, string $description, User $user, ?int $expenseCategoryId = null): ShiftTransaction
     {
         if (! $shift->isOpen()) {
             throw new PosException('Shift sudah ditutup.');
@@ -61,10 +62,17 @@ class ShiftService
             throw new PosException('Kas di laci tidak cukup untuk pengeluaran ini.');
         }
 
-        $tx = $shift->transactions()->create(['type' => $type, 'amount' => $amount, 'description' => $description, 'user_id' => $user->id]);
-        $this->audit->log('shift.'.$type, $shift, [], ['amount' => $amount, 'description' => $description], ShiftTransaction::TYPES[$type]);
+        return DB::transaction(function () use ($shift, $type, $amount, $description, $user, $expenseCategoryId) {
+            $tx = $shift->transactions()->create(['type' => $type, 'amount' => $amount, 'description' => $description, 'user_id' => $user->id]);
+            $this->audit->log('shift.'.$type, $shift, [], ['amount' => $amount, 'description' => $description], ShiftTransaction::TYPES[$type]);
 
-        return $tx;
+            // Pengeluaran kas di shift juga dicatat sebagai pengeluaran operasional (Phase 6).
+            if ($type === ShiftTransaction::EXPENSE) {
+                app(ExpenseService::class)->recordFromShift($tx->fresh(), $expenseCategoryId, $user->id);
+            }
+
+            return $tx;
+        });
     }
 
     /** @return array<string, int> */
