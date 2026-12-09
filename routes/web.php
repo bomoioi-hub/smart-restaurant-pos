@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Ai\AiController;
 use App\Http\Controllers\Ai\CalendarController;
+use App\Http\Controllers\Ai\InsightController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Customers\CustomerController;
@@ -85,9 +86,13 @@ Route::middleware(['auth', 'active', 'password.changed'])->group(function () {
         Route::middleware('can:ai.view')->group(function () {
             Route::get('/', [AiController::class, 'index'])->name('index');
             Route::get('models/{model}', [AiController::class, 'show'])->name('show');
+            Route::get('insights', [InsightController::class, 'index'])->name('insights.index');
+            Route::get('insights/{insight}', [InsightController::class, 'show'])->name('insights.show')->whereNumber('insight');
         });
         Route::middleware('can:ai.manage')->group(function () {
             Route::post('train', [AiController::class, 'train'])->middleware('throttle:6,1')->name('train');
+            Route::post('insights', [InsightController::class, 'generate'])->middleware('throttle:10,1')->name('insights.generate');
+            Route::put('insights/settings', [InsightController::class, 'settings'])->name('insights.settings');
             Route::get('calendar', [CalendarController::class, 'index'])->name('calendar');
             Route::post('holidays', [CalendarController::class, 'storeHoliday'])->name('holidays.store');
             Route::delete('holidays/{holiday}', [CalendarController::class, 'destroyHoliday'])->name('holidays.destroy');
