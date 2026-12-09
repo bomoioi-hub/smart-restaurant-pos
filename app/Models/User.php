@@ -19,10 +19,10 @@ class User extends Authenticatable
         'role_id', 'name', 'username', 'email', 'password', 'is_active', 'must_change_password',
     ];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'pin_hash'];
 
     /** Kolom yang tidak dicatat di audit log. */
-    protected array $auditExclude = ['password', 'remember_token', 'last_login_at', 'last_login_ip'];
+    protected array $auditExclude = ['password', 'remember_token', 'pin_hash', 'pin_set_at', 'last_login_at', 'last_login_ip'];
 
     /** @var array<int, string>|null */
     private ?array $permissionCache = null;
@@ -34,6 +34,7 @@ class User extends Authenticatable
             'is_active' => 'boolean',
             'must_change_password' => 'boolean',
             'last_login_at' => 'datetime',
+            'pin_set_at' => 'datetime',
         ];
     }
 

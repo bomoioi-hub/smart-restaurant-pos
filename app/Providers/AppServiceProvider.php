@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductModifier;
 use App\Models\ProductVariant;
@@ -33,6 +35,8 @@ class AppServiceProvider extends ServiceProvider
             'product' => Product::class,
             'product_variant' => ProductVariant::class,
             'product_modifier' => ProductModifier::class,
+            'order' => Order::class,
+            'order_item' => OrderItem::class,
         ]);
 
         // Permission-based access control: setiap ability Gate diperiksa

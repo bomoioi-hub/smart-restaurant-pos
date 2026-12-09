@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             RolePermissionSeeder::class,
             SettingSeeder::class,
             IngredientUnitSeeder::class,
+            PaymentMethodSeeder::class,
             SuperAdminSeeder::class,
         ]);
     }

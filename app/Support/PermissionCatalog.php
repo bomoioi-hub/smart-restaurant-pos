@@ -34,7 +34,8 @@ final class PermissionCatalog
             'dashboard.view' => ['display' => 'Melihat dashboard', 'group' => 'Dashboard'],
             'pos.access' => ['display' => 'Mengakses halaman kasir (POS)', 'group' => 'Penjualan'],
             'orders.view' => ['display' => 'Melihat riwayat pesanan', 'group' => 'Penjualan'],
-            'orders.discount' => ['display' => 'Memberi diskon', 'group' => 'Penjualan'],
+            'orders.discount' => ['display' => 'Mengajukan diskon', 'group' => 'Penjualan'],
+            'discounts.approve' => ['display' => 'Menyetujui diskon', 'group' => 'Penjualan'],
             'orders.void' => ['display' => 'Mengotorisasi void transaksi', 'group' => 'Penjualan'],
             'orders.refund' => ['display' => 'Mengotorisasi refund', 'group' => 'Penjualan'],
             'shifts.manage' => ['display' => 'Membuka dan menutup shift sendiri', 'group' => 'Shift Kasir'],
@@ -81,7 +82,7 @@ final class PermissionCatalog
                 'display' => 'Owner',
                 'description' => 'Mengakses seluruh laporan dan AI dashboard.',
                 'permissions' => [
-                    'dashboard.view', 'orders.view', 'orders.void', 'orders.refund', 'shifts.view_all',
+                    'dashboard.view', 'orders.view', 'discounts.approve', 'orders.void', 'orders.refund', 'shifts.view_all',
                     'menu.view', 'ingredients.view', 'expenses.manage', 'customers.view',
                     'reports.view', 'reports.financial', 'ai.view', 'ai.manage', 'audit.view',
                 ],
@@ -90,7 +91,7 @@ final class PermissionCatalog
                 'display' => 'Manager',
                 'description' => 'Mengelola operasional dan inventori.',
                 'permissions' => [
-                    'dashboard.view', 'pos.access', 'orders.view', 'orders.discount', 'orders.void',
+                    'dashboard.view', 'pos.access', 'orders.view', 'orders.discount', 'discounts.approve', 'orders.void',
                     'orders.refund', 'shifts.manage', 'shifts.view_all', 'tables.manage', 'kitchen.access',
                     'menu.view', 'menu.manage', 'recipes.manage', 'ingredients.view', 'ingredients.manage',
                     'stock.adjust', 'stock.opname', 'suppliers.manage', 'purchases.manage',

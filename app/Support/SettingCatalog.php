@@ -68,6 +68,14 @@ final class SettingCatalog
                 'group' => 'Struk', 'type' => 'integer', 'label' => 'Lebar kertas struk (mm)',
                 'default' => 80, 'rules' => ['required', 'integer', 'in:58,80'],
             ],
+            'receipt_auto_print' => [
+                'group' => 'Struk', 'type' => 'boolean', 'label' => 'Cetak struk otomatis setelah pembayaran',
+                'default' => true, 'rules' => ['boolean'],
+            ],
+            'receipt_show_logo' => [
+                'group' => 'Struk', 'type' => 'boolean', 'label' => 'Tampilkan logo pada struk',
+                'default' => true, 'rules' => ['boolean'],
+            ],
             'receipt_footer' => [
                 'group' => 'Struk', 'type' => 'string', 'label' => 'Catatan kaki struk',
                 'default' => 'Terima kasih atas kunjungan Anda', 'rules' => ['nullable', 'string', 'max:200'],
