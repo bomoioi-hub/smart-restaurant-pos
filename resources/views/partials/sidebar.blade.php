@@ -88,7 +88,7 @@
             </a>
         @endcan
 
-                @canany(['reports.view', 'reports.financial', 'expenses.manage', 'customers.view'])
+                @canany(['reports.view', 'reports.financial', 'expenses.manage', 'customers.view', 'ai.view'])
             <div class="srp-nav-label">Bisnis</div>
         @endcanany
         @can('reports.view')
@@ -99,6 +99,11 @@
         @can('reports.financial')
             <a href="{{ route('reports.profit-loss') }}" @class(['active' => request()->routeIs('reports.profit-loss')])>
                 <i class="bi bi-graph-up-arrow"></i> Laba Rugi
+            </a>
+        @endcan
+        @can('ai.view')
+            <a href="{{ route('ai.index') }}" @class(['active' => request()->routeIs('ai.*')])>
+                <i class="bi bi-cpu"></i> Prakiraan AI
             </a>
         @endcan
         @can('expenses.manage')
