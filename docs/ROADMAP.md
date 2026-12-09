@@ -12,5 +12,5 @@ Setiap phase dianggap selesai hanya bila kodenya berfungsi, memiliki migration, 
 | 6 | Pengeluaran, pelanggan, laporan keuangan PDF/Excel, dashboard | Omzet, gross profit, net profit terpisah dan terekonsiliasi | Selesai (v0.6.0) |
 | 7 | AI lokal: baseline, Random Forest/XGBoost, validasi time-series, backtesting, registry model | Tanpa data leakage, status data terbatas jujur | Selesai (v0.7.0) |
 | 8 | Cloud AI, hybrid routing, fallback, business insight | POS tetap berjalan saat AI/cloud mati | Selesai (v0.8.0) |
-| 9 | Penguatan CI, keamanan, backup & restore, dokumentasi lengkap | Semua workflow hijau, restore teruji | Berikutnya |
+| 9 | Penguatan CI, keamanan, backup & restore, dokumentasi lengkap | Semua workflow hijau, restore teruji | Selesai (v0.9.0) |
 | 10 | Integrasi akhir, UAT, rilis v1.0.0 | Tidak ada error kritis | Belum |

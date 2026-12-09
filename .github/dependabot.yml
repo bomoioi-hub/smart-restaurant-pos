@@ -5,6 +5,11 @@ updates:
     schedule: { interval: weekly }
     target-branch: develop
     open-pull-requests-limit: 5
+    ignore:
+      # PHPUnit 13 mewajibkan PHP >= 8.4, sedangkan aplikasi masih mendukung PHP 8.3 (XAMPP).
+      # Hapus aturan ini bila batas minimum PHP dinaikkan ke 8.4.
+      - dependency-name: phpunit/phpunit
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: pip
     directory: /ai-engine
     schedule: { interval: weekly }

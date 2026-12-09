@@ -19,7 +19,7 @@ return [
     | Versi aplikasi mengikuti Semantic Versioning dan CHANGELOG.md.
     */
 
-    'version' => '0.8.0',
+    'version' => '0.9.0',
 
     /*
     |--------------------------------------------------------------------------

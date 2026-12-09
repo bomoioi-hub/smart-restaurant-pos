@@ -120,7 +120,7 @@
             </a>
         @endcan
 
-@canany(['users.manage', 'roles.manage', 'settings.manage', 'audit.view'])
+@canany(['users.manage', 'roles.manage', 'settings.manage', 'audit.view', 'backup.manage'])
             <div class="srp-nav-label">Sistem</div>
         @endcanany
         @can('users.manage')
@@ -136,6 +136,11 @@
         @can('settings.manage')
             <a href="{{ route('admin.settings.edit') }}" @class(['active' => request()->routeIs('admin.settings.*')])>
                 <i class="bi bi-sliders"></i> Pengaturan
+            </a>
+        @endcan
+        @can('backup.manage')
+            <a href="{{ route('admin.backups.index') }}" @class(['active' => request()->routeIs('admin.backups.*')])>
+                <i class="bi bi-database-check"></i> Backup &amp; Keamanan
             </a>
         @endcan
         @can('audit.view')
