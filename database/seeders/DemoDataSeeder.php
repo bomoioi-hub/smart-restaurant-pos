@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Category;
+use App\Models\DiningTable;
 use App\Models\Ingredient;
 use App\Models\IngredientCategory;
 use App\Models\IngredientMovement;
@@ -85,6 +86,10 @@ class DemoDataSeeder extends Seeder
                 ['ingredient_id' => $ing['DEMO-GULA']->id, 'quantity' => '15', 'unit_id' => $unit('g')],
                 ['ingredient_id' => $ing['DEMO-CUP']->id, 'quantity' => '1', 'unit_id' => $unit('pcs')],
             ], 'Resep contoh');
+
+            foreach (['A1' => 'Indoor', 'A2' => 'Indoor', 'A3' => 'Indoor', 'B1' => 'Teras', 'B2' => 'Teras'] as $no => $area) {
+                DiningTable::firstOrCreate(['number' => $no], ['area' => $area, 'capacity' => 4]);
+            }
 
             Product::create(['category_id' => $tea->id, 'sku' => 'DEMO-TEA', 'name' => 'Teh Tarik', 'price' => 18000, 'is_available' => true]);
         });
