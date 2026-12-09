@@ -1,0 +1,90 @@
+# ===== Rahasia & environment (JANGAN pernah di-commit) =====
+.env
+.env.*
+!.env.example
+ai-engine/.env
+ai-engine/.env.*
+!ai-engine/.env.example
+auth.json
+*.pem
+*.key
+*.p12
+credentials*.json
+secrets/
+
+# ===== Data bisnis sensitif =====
+*.sql
+*.sql.gz
+*.sqlite
+*.sqlite3
+*.db
+backups/
+storage/backups/
+storage/app/private/
+storage/app/public/*
+!storage/app/public/.gitignore
+ai-engine/data/
+ai-engine/models/*
+!ai-engine/models/.gitkeep
+*.joblib
+*.pkl
+*.parquet
+*.csv
+!ai-engine/tests/fixtures/*.csv
+
+# ===== Laravel =====
+/vendor
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/bootstrap/cache/*.php
+.phpunit.result.cache
+/.phpunit.cache
+Homestead.json
+Homestead.yaml
+_ide_helper.php
+_ide_helper_models.php
+.phpstorm.meta.php
+
+# ===== Log =====
+*.log
+logs/
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# ===== XAMPP / Windows =====
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+xampp-control.ini
+
+# ===== macOS =====
+.DS_Store
+
+# ===== IDE / editor =====
+/.idea
+/.vscode
+/.fleet
+/.zed
+/.nova
+/.cursor/
+/.codex
+*.swp
+*.swo
+.phpactor.json
