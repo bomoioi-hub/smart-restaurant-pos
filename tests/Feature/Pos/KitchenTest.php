@@ -31,6 +31,9 @@ class KitchenTest extends PosTestCase
 
     public function test_status_moves_forward_only_with_timestamps_and_duration(): void
     {
+        // Bekukan jam (dibulatkan ke detik) agar travel() tidak terpengaruh waktu nyata
+        // yang berjalan di antara permintaan; tanpa ini durasi kadang terbaca 481 detik.
+        $this->freezeSecond();
         $this->submit();
         $ticket = KitchenOrder::firstOrFail();
         $chef = $this->userWithRole(PermissionCatalog::KITCHEN);
