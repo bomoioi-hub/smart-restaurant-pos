@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\UserController;
@@ -286,6 +287,14 @@ Route::middleware(['auth', 'active', 'password.changed'])->group(function () {
         Route::middleware('can:settings.manage')->group(function () {
             Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
             Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
+        });
+
+        // ---------- Phase 9: backup & pemeriksaan keamanan ----------
+        Route::middleware('can:backup.manage')->group(function () {
+            Route::get('backups', [BackupController::class, 'index'])->name('backups.index');
+            Route::post('backups', [BackupController::class, 'store'])->middleware('throttle:5,1')->name('backups.store');
+            Route::post('backups/{backup}/verify', [BackupController::class, 'verify'])->name('backups.verify');
+            Route::get('backups/{backup}/download', [BackupController::class, 'download'])->middleware('throttle:10,1')->name('backups.download');
         });
 
         Route::middleware('can:audit.view')->group(function () {
