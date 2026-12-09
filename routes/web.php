@@ -10,6 +10,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Inventory\IngredientCategoryController;
 use App\Http\Controllers\Inventory\IngredientController;
 use App\Http\Controllers\Inventory\UnitController;
+use App\Http\Controllers\Kitchen\KitchenController;
 use App\Http\Controllers\Menu\CategoryController;
 use App\Http\Controllers\Menu\ProductController;
 use App\Http\Controllers\Menu\ProductOptionController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\Pos\PosController;
 use App\Http\Controllers\Purchasing\SupplierController;
 use App\Http\Controllers\Sales\OrderController;
 use App\Http\Controllers\Sales\ShiftController;
+use App\Http\Controllers\Sales\TableBoardController;
 use App\Http\Controllers\Sales\TableController;
 use Illuminate\Support\Facades\Route;
 
@@ -71,7 +73,20 @@ Route::middleware(['auth', 'active', 'password.changed'])->group(function () {
         Route::post('orders/{order}/refund', [OrderController::class, 'refund'])->name('orders.refund');
     });
 
+    // ---------- Dapur & meja (Phase 4) ----------
+    Route::prefix('kitchen')->name('kitchen.')->middleware('can:kitchen.access')->group(function () {
+        Route::get('/', [KitchenController::class, 'index'])->name('index');
+        Route::get('board', [KitchenController::class, 'board'])->name('board');
+        Route::post('tickets/{ticket}/advance', [KitchenController::class, 'advance'])->name('tickets.advance');
+        Route::get('tickets/{ticket}/print', [KitchenController::class, 'print'])->name('tickets.print');
+    });
+
     Route::middleware('can:tables.manage')->group(function () {
+        Route::get('tables/board', [TableBoardController::class, 'board'])->name('tables.board');
+        Route::put('tables/{table}/status', [TableBoardController::class, 'status'])->name('tables.status');
+        Route::get('tables/{table}/history', [TableBoardController::class, 'history'])->name('tables.history');
+        Route::post('orders/{order}/move-table', [TableBoardController::class, 'move'])->name('orders.move-table');
+        Route::post('orders/{order}/merge', [TableBoardController::class, 'merge'])->name('orders.merge');
         Route::get('tables', [TableController::class, 'index'])->name('tables.index');
         Route::post('tables', [TableController::class, 'store'])->name('tables.store');
         Route::put('tables/{table}', [TableController::class, 'update'])->name('tables.update');

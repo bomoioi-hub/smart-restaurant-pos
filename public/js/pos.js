@@ -453,11 +453,22 @@
     }
 
     // ---------- Pesanan aktif ----------
+    // Status dapur dipantau berkala; kasir diberi tahu saat pesanan siap disajikan.
+    var kitchenSeen = {};
     function refreshOpenCount() {
-        api('GET', B.urls.open).then(function (d) { $('#openCount').textContent = d.orders.length || ''; }).catch(function () {});
+        api('GET', B.urls.open).then(function (d) {
+            $('#openCount').textContent = d.orders.length || '';
+            d.orders.forEach(function (o) {
+                if (o.kitchen_status === 'ready' && kitchenSeen[o.id] && kitchenSeen[o.id] !== 'ready') {
+                    toast('Pesanan ' + o.order_number + (o.table ? ' (Meja ' + o.table + ')' : '') + ' siap disajikan.', 'success');
+                }
+                kitchenSeen[o.id] = o.kitchen_status;
+            });
+        }).catch(function () {});
     }
+    setInterval(refreshOpenCount, 8000);
     function loadOrders() {
-        $('#mOrdersBody').innerHTML = '<tr><td colspan="7" class="text-center py-4 text-secondary">Memuat…</td></tr>';
+        $('#mOrdersBody').innerHTML = '<tr><td colspan="8" class="text-center py-4 text-secondary">Memuat…</td></tr>';
         api('GET', B.urls.open).then(function (d) {
             $('#openCount').textContent = d.orders.length || '';
             $('#mOrdersBody').innerHTML = d.orders.map(function (o) {
@@ -466,10 +477,11 @@
                     : '<button class="btn btn-sm btn-primary" data-o="pay" data-id="' + o.id + '">Bayar</button> <button class="btn btn-sm btn-light" data-o="add" data-id="' + o.id + '" data-no="' + esc(o.order_number) + '">+ Item</button> <button class="btn btn-sm btn-light" data-o="split" data-id="' + o.id + '">Split</button>';
                 return '<tr><td><b>' + esc(o.order_number) + '</b><div class="small text-secondary">' + esc(o.time) + ' · ' + esc(o.cashier || '') + '</div></td>'
                     + '<td><span class="badge ' + (o.status === 'held' ? 'badge-soft-secondary' : 'badge-soft-warning') + '">' + esc(o.status_label) + '</span></td>'
+                    + '<td>' + (o.kitchen_label ? '<span class="badge ' + (o.kitchen_status === 'ready' ? 'badge-soft-success' : 'badge-soft-secondary') + '">' + esc(o.kitchen_label) + '</span>' : '—') + '</td>'
                     + '<td>' + esc(o.order_type) + (o.table ? ' · Meja ' + esc(o.table) : '') + '</td><td>' + esc(o.customer_name || '—') + '</td>'
                     + '<td class="text-end">' + rp(o.grand_total) + '</td><td class="text-end">' + rp(o.balance_due) + '</td>'
                     + '<td class="text-end text-nowrap">' + acts + ' <button class="btn btn-sm btn-outline-danger" data-o="void" data-id="' + o.id + '" data-no="' + esc(o.order_number) + '"><i class="bi bi-x-circle"></i></button></td></tr>';
-            }).join('') || '<tr><td colspan="7" class="text-center py-4 text-secondary">Tidak ada pesanan aktif.</td></tr>';
+            }).join('') || '<tr><td colspan="8" class="text-center py-4 text-secondary">Tidak ada pesanan aktif.</td></tr>';
         }).catch(showError);
     }
     $('#btnOpenOrders').addEventListener('click', function () { loadOrders(); modal('mOrders').show(); });
@@ -526,13 +538,13 @@
     // ---------- Void ----------
     var voidId = null;
     function openVoid(id, no) {
-        voidId = id; $('#mVoidOrder').textContent = no; $('#mVoidReason').value = ''; $('#rsYes').checked = true;
+        voidId = id; $('#mVoidOrder').textContent = no; $('#mVoidReason').value = ''; $('#rsAuto').checked = true;
         modal('mOrders').hide(); modal('mVoid').show();
     }
     $('#mVoidOk').addEventListener('click', function () {
         var reason = $('#mVoidReason').value.trim();
         if (!reason) { toast('Alasan pembatalan wajib diisi.', 'danger'); return; }
-        var restock = $('#rsYes').checked;
+        var restock = $('#rsAuto').checked ? null : $('#rsYes').checked;
         modal('mVoid').hide();
         approvalFor('void', true, 'Pembatalan pesanan memerlukan persetujuan manager.')
             .then(function (auth) { return api('POST', B.urls.order + '/' + voidId + '/void', { reason: reason, restock: restock, authorization: auth }); })

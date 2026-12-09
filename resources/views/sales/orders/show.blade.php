@@ -89,7 +89,7 @@
             <form method="POST" action="{{ route('orders.void', $order) }}" data-confirm="Batalkan pesanan {{ $order->order_number }}?">
                 @csrf
                 <input class="form-control mb-2" name="reason" placeholder="Alasan pembatalan" required maxlength="255">
-                <select class="form-select mb-2" name="restock"><option value="1">Bahan dikembalikan ke stok</option><option value="0">Bahan terbuang (waste)</option></select>
+                <select class="form-select mb-2" name="restock"><option value="auto">Otomatis sesuai status dapur (disarankan)</option><option value="1">Semua bahan dikembalikan ke stok</option><option value="0">Semua bahan terbuang (waste)</option></select>
                 @include('sales.orders._approver', ['permission' => 'orders.void'])
                 <button class="btn btn-danger mt-2 w-100" type="submit">Batalkan pesanan</button>
             </form>

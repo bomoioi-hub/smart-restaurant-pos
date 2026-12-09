@@ -6,10 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\DiningTable;
+use App\Models\KitchenOrder;
 use App\Models\Order;
 use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Services\Pos\AuthorizationService;
+use App\Services\Pos\KitchenService;
 use App\Services\Pos\OrderService;
 use App\Services\Pos\ShiftService;
 use App\Services\SettingService;
@@ -94,15 +96,17 @@ class PosController extends Controller
         return response()->json(['order' => OrderPresenter::toArray($order)], 201);
     }
 
-    public function open(): JsonResponse
+    public function open(KitchenService $kitchen): JsonResponse
     {
         $orders = Order::query()->whereIn('status', [Order::HELD, Order::OPEN])
-            ->with('table', 'cashier')->latest('id')->limit(100)->get()
+            ->with('table', 'cashier', 'kitchenOrders')->latest('id')->limit(100)->get()
             ->map(fn (Order $o) => [
                 'id' => $o->id, 'order_number' => $o->order_number, 'status' => $o->status, 'status_label' => $o->statusLabel(),
                 'order_type' => Order::TYPES[$o->order_type], 'table' => $o->table?->number, 'customer_name' => $o->customer_name,
                 'grand_total' => $o->grand_total, 'balance_due' => $o->balanceDue(), 'cashier' => $o->cashier?->name,
                 'time' => $o->created_at->format('H:i'),
+                'kitchen_status' => $ks = $kitchen->orderStatus($o->kitchenOrders),
+                'kitchen_label' => $ks ? KitchenOrder::STATUSES[$ks] : null,
             ]);
 
         return response()->json(['orders' => $orders]);
@@ -145,13 +149,13 @@ class PosController extends Controller
     {
         $data = $request->validate([
             'reason' => ['required', 'string', 'max:255'],
-            'restock' => ['required', 'boolean'],
+            'restock' => ['nullable', 'boolean'],
             'authorization.id' => ['nullable', 'integer'],
             'authorization.token' => ['nullable', 'string', 'max:100'],
         ]);
 
         return response()->json(['order' => OrderPresenter::toArray(
-            $this->orders->void($order, $request->user(), $data['reason'], (bool) $data['restock'], $data['authorization'] ?? null)
+            $this->orders->void($order, $request->user(), $data['reason'], isset($data['restock']) ? (bool) $data['restock'] : null, $data['authorization'] ?? null)
         )]);
     }
 

@@ -66,12 +66,12 @@ class OrderController extends Controller
     {
         $data = $request->validate([
             'reason' => ['required', 'string', 'max:255'],
-            'restock' => ['required', 'boolean'],
+            'restock' => ['required', 'in:auto,1,0'],
             'approver_username' => ['nullable', 'string', 'max:50'],
             'approver_pin' => ['nullable', 'string', 'digits_between:4,8'],
         ], [], ['reason' => 'alasan', 'approver_pin' => 'PIN']);
 
-        $orders->void($order, $request->user(), $data['reason'], (bool) $data['restock'],
+        $orders->void($order, $request->user(), $data['reason'], $data['restock'] === 'auto' ? null : (bool) $data['restock'],
             $this->approval($request, $auths, Authorization::VOID, $data));
 
         return back()->with('success', "Pesanan {$order->order_number} dibatalkan.");

@@ -8,7 +8,7 @@
             <i class="bi bi-house"></i> Beranda
         </a>
 
-        @canany(['pos.access', 'orders.view', 'shifts.manage', 'shifts.view_all', 'tables.manage'])
+        @canany(['pos.access', 'orders.view', 'shifts.manage', 'shifts.view_all', 'tables.manage', 'kitchen.access'])
             <div class="srp-nav-label">Penjualan</div>
         @endcanany
         @can('pos.access')
@@ -21,7 +21,10 @@
             <a href="{{ route('shifts.index') }}" @class(['active' => request()->routeIs('shifts.*')])><i class="bi bi-cash-stack"></i> Shift Kasir</a>
         @endcanany
         @can('tables.manage')
-            <a href="{{ route('tables.index') }}" @class(['active' => request()->routeIs('tables.*')])><i class="bi bi-grid-3x3-gap"></i> Meja</a>
+            <a href="{{ route('tables.board') }}" @class(['active' => request()->routeIs('tables.*')])><i class="bi bi-grid-3x3-gap"></i> Meja</a>
+        @endcan
+        @can('kitchen.access')
+            <a href="{{ route('kitchen.index') }}"><i class="bi bi-fire"></i> Dapur (KDS)</a>
         @endcan
 
         @can('menu.view')

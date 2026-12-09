@@ -18,6 +18,7 @@
             <input type="search" id="posSearch" class="form-control form-control-sm bg-transparent text-white border-secondary" placeholder="Cari menu, SKU, atau scan barcode…" autocomplete="off" style="max-width:420px">
         </div>
         <button class="btn btn-sm btn-ghost" type="button" id="btnOpenOrders"><i class="bi bi-receipt"></i> Pesanan aktif <span class="badge bg-warning text-dark" id="openCount"></span></button>
+        @can('tables.manage')<a class="btn btn-sm btn-ghost" href="{{ route('tables.board') }}" target="_blank" title="Papan meja"><i class="bi bi-grid-3x3-gap"></i> Meja</a>@endcan
         <a class="btn btn-sm btn-ghost" href="{{ route('shifts.show', $shift) }}" title="Shift"><i class="bi bi-cash-stack"></i> Shift</a>
         <a class="btn btn-sm btn-ghost" href="{{ route('home') }}" title="Back office"><i class="bi bi-grid"></i></a>
         <span class="small text-white-50 d-none d-lg-inline">{{ auth()->user()->name }}</span>
@@ -111,7 +112,7 @@
 <div class="modal fade" id="mOrders" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable"><div class="modal-content">
     <div class="modal-header"><h5 class="modal-title">Pesanan aktif</h5><button class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
     <div class="modal-body p-0"><div class="table-responsive"><table class="table align-middle mb-0">
-        <thead><tr><th>No</th><th>Status</th><th>Jenis</th><th>Pelanggan</th><th class="text-end">Total</th><th class="text-end">Sisa</th><th class="text-end">Aksi</th></tr></thead>
+        <thead><tr><th>No</th><th>Status</th><th>Dapur</th><th>Jenis</th><th>Pelanggan</th><th class="text-end">Total</th><th class="text-end">Sisa</th><th class="text-end">Aksi</th></tr></thead>
         <tbody id="mOrdersBody"></tbody></table></div></div>
 </div></div></div>
 
@@ -127,8 +128,9 @@
     <div class="modal-header"><h5 class="modal-title text-danger">Batalkan pesanan <span class="fw-normal" id="mVoidOrder"></span></h5><button class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
     <div class="modal-body">
         <label class="form-label">Alasan</label><input class="form-control mb-3" id="mVoidReason" maxlength="255" placeholder="mis. salah input">
-        <div class="form-check"><input class="form-check-input" type="radio" name="restock" id="rsYes" value="1" checked><label class="form-check-label" for="rsYes">Bahan dikembalikan ke stok (belum dibuat)</label></div>
-        <div class="form-check"><input class="form-check-input" type="radio" name="restock" id="rsNo" value="0"><label class="form-check-label" for="rsNo">Bahan terbuang (sudah dibuat) — dicatat sebagai waste</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="restock" id="rsAuto" value="auto" checked><label class="form-check-label" for="rsAuto">Otomatis sesuai status dapur (disarankan)</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="restock" id="rsYes" value="1"><label class="form-check-label" for="rsYes">Semua bahan dikembalikan ke stok</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="restock" id="rsNo" value="0"><label class="form-check-label" for="rsNo">Semua bahan terbuang — dicatat sebagai waste</label></div>
     </div>
     <div class="modal-footer"><button class="btn btn-danger" type="button" id="mVoidOk">Batalkan pesanan</button></div>
 </div></div></div>
