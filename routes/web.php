@@ -4,6 +4,8 @@ use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Ai\AiController;
+use App\Http\Controllers\Ai\CalendarController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Customers\CustomerController;
@@ -75,6 +77,22 @@ Route::middleware(['auth', 'active', 'password.changed'])->group(function () {
         Route::middleware('can:customers.view')->group(function () {
             Route::get('/', [CustomerController::class, 'index'])->name('index');
             Route::get('{customer}', [CustomerController::class, 'show'])->name('show')->whereNumber('customer');
+        });
+    });
+
+    // ---------- Phase 7: AI lokal ----------
+    Route::prefix('ai')->name('ai.')->group(function () {
+        Route::middleware('can:ai.view')->group(function () {
+            Route::get('/', [AiController::class, 'index'])->name('index');
+            Route::get('models/{model}', [AiController::class, 'show'])->name('show');
+        });
+        Route::middleware('can:ai.manage')->group(function () {
+            Route::post('train', [AiController::class, 'train'])->middleware('throttle:6,1')->name('train');
+            Route::get('calendar', [CalendarController::class, 'index'])->name('calendar');
+            Route::post('holidays', [CalendarController::class, 'storeHoliday'])->name('holidays.store');
+            Route::delete('holidays/{holiday}', [CalendarController::class, 'destroyHoliday'])->name('holidays.destroy');
+            Route::post('promotions', [CalendarController::class, 'storePromotion'])->name('promotions.store');
+            Route::delete('promotions/{promotion}', [CalendarController::class, 'destroyPromotion'])->name('promotions.destroy');
         });
     });
 
