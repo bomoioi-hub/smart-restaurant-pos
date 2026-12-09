@@ -29,8 +29,9 @@ class UserManagementTest extends FeatureTestCase
     public function test_admin_can_list_and_search_users(): void
     {
         $admin = $this->superAdmin();
-        $this->userWithRole(attributes: ['name' => 'Budi Santoso']);
-        $this->userWithRole(attributes: ['name' => 'Ani Wijaya']);
+        // Username/email ditetapkan agar data acak faker tidak kebetulan mengandung kata kunci.
+        $this->userWithRole(attributes: ['name' => 'Budi Santoso', 'username' => 'budi.s', 'email' => 'budi@example.test']);
+        $this->userWithRole(attributes: ['name' => 'Ani Wijaya', 'username' => 'ani.w', 'email' => 'ani@example.test']);
 
         $this->actingAs($admin)->get('/admin/users?q=Budi')->assertOk()->assertSee('Budi Santoso')->assertDontSee('Ani Wijaya');
     }
