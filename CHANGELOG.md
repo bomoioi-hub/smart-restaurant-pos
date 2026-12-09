@@ -4,6 +4,21 @@ Semua perubahan penting pada proyek ini dicatat di file ini. Format mengikuti [K
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-09 — Phase 7: AI lokal
+
+### Ditambahkan
+- Layanan `ai-engine` (Python 3.11+, FastAPI) yang berjalan di 127.0.0.1:8001, memakai kunci API (dibandingkan dengan `hmac.compare_digest`), tidak menyimpan data ke disk, dan mematikan dokumentasi interaktif.
+- Pembentukan fitur tanpa kebocoran data: lag minimal = horizon dibulatkan ke kelipatan 7, rata-rata bergulir dari deret yang sudah digeser, plus fitur kalender (hari, akhir pekan, tanggal gajian, libur, promo).
+- Lima kandidat: naive, seasonal naive mingguan, rata-rata 28 hari, Random Forest, dan XGBoost (opsional). Pemilihan berdasarkan WAPE pada backtest rolling origin (maksimal 5 fold); ML hanya dipakai bila mengalahkan baseline.
+- Status kecukupan data: < 28 hari tanpa prakiraan, 28–83 hari hanya baseline, ≥ 84 hari ML ikut diuji.
+- Rentang 80% dari sebaran galat backtest, disertai cakupan aktual pada fold terakhir; tidak ditampilkan bila galat < 30.
+- Halaman Prakiraan AI: status layanan, grafik aktual vs prakiraan dengan rentang, akurasi dibanding "sama dengan minggu lalu", prakiraan porsi 15 menu terlaris, perkiraan kebutuhan bahan dan hari ketahanan stok, serta riwayat proses. Halaman detail model menampilkan perbandingan seluruh kandidat.
+- Pengelolaan hari libur dan periode promo sebagai fitur model.
+- Registri model (`ai_models`, `ai_model_metrics`, `ai_forecasts`) dan log proses (`ai_prediction_logs`); model lama dinonaktifkan, bukan dihapus.
+- Perintah `php artisan ai:train`; skrip Windows `scripts/setup-ai.bat` (memasang paket dan membuat kunci acak) dan `scripts/start-ai.bat`.
+- Dokumentasi metode beserta rujukan di `docs/AI.md`.
+- 19 test Python (fitur tanpa kebocoran, backtest, status data, rentang, API) dan 8 test Laravel (agregasi tanpa pajak dan tanpa hari ini, isi permintaan hanya tanggal-angka, registri, kegagalan layanan, kebutuhan bahan, hak akses, kasir tidak pernah memanggil AI). Total test Laravel 280.
+
 ## [0.6.0] - 2026-12-09 — Phase 6: Dashboard, pengeluaran, pelanggan, laporan
 
 ### Ditambahkan

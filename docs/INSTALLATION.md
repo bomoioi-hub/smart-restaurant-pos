@@ -1,6 +1,6 @@
 # Panduan Instalasi (Windows + XAMPP)
 
-Panduan ini menjelaskan pemasangan SMART RESTAURANT POS pada satu komputer Windows yang berperan sebagai server outlet. Perangkat kasir lain (tablet atau laptop) cukup membuka aplikasi melalui browser di jaringan lokal yang sama. Bagian AI service (Python/FastAPI) akan ditambahkan pada Phase 7 dan belum diperlukan saat ini.
+Panduan ini menjelaskan pemasangan SMART RESTAURANT POS pada satu komputer Windows yang berperan sebagai server outlet. Perangkat kasir lain (tablet atau laptop) cukup membuka aplikasi melalui browser di jaringan lokal yang sama. Layanan AI (Python/FastAPI) bersifat opsional dan dijelaskan di bagian 7d; kasir tetap berfungsi penuh tanpa layanan ini.
 
 ## 1. Prasyarat
 
@@ -67,6 +67,10 @@ Aplikasi mencetak struk melalui dialog cetak browser, sehingga printer thermal 5
 ## 7c. Persiapan sebelum kasir dipakai
 
 Buat minimal satu meja (menu **Meja**) bila melayani dine-in. Setiap manager dan owner perlu mengatur **PIN persetujuan** di menu profil → Ganti password, karena semua diskon, pembatalan, dan refund yang dilakukan kasir memerlukan username dan PIN mereka. Kasir membuka shift dengan modal awal sebelum halaman kasir dapat dipakai, dan menutup shift dengan menghitung uang di laci di akhir giliran.
+
+## 7d. Layanan AI lokal (opsional)
+
+Prakiraan penjualan dan kebutuhan bahan dihitung oleh layanan Python terpisah di folder `ai-engine`. Pasang Python 3.11 atau lebih baru dari python.org dan centang pilihan "Add python.exe to PATH". Setelah itu jalankan `scripts\setup-ai.bat` sekali. Skrip ini membuat lingkungan Python tersendiri, memasang paket, dan membuat kunci API acak di `ai-engine\.env`, lalu menampilkan baris `AI_ENGINE_KEY=...` yang harus Anda salin ke file `.env` Laravel di folder utama. Jalankan `php artisan config:clear` setelah mengubah `.env`. Untuk menyalakan layanan, jalankan `scripts\start-ai.bat` dan biarkan jendelanya terbuka. Layanan hanya mendengarkan alamat 127.0.0.1 sehingga tidak dapat diakses dari perangkat lain. Buka menu **Prakiraan AI** lalu tekan **Latih ulang**, atau jalankan `php artisan ai:train` dari terminal. Prakiraan membutuhkan minimal 28 hari penjualan, dan model machine learning baru diuji setelah data mencapai 84 hari. Penjelasan metodenya ada di [AI.md](AI.md).
 
 ## 8. Pengaturan untuk Operasional
 
