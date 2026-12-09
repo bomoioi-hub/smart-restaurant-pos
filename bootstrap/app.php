@@ -1,5 +1,9 @@
 <?php
 
+use App\Exceptions\InsufficientStockException;
+use App\Exceptions\PosException;
+use App\Exceptions\UnitConversionException;
+use App\Http\Middleware\AuthorizeAny;
 use App\Http\Middleware\EnsurePasswordIsChanged;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Foundation\Application;
@@ -17,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'active' => EnsureUserIsActive::class,
             'password.changed' => EnsurePasswordIsChanged::class,
+            'can_any' => AuthorizeAny::class,
         ]);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('home'));
@@ -25,4 +30,17 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Pelanggaran aturan bisnis ditampilkan sebagai pesan yang dapat dipahami kasir (422),
+        // bukan halaman error 500.
+        $exceptions->render(function (PosException|InsufficientStockException|UnitConversionException $e, Request $request) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                    'shortages' => $e instanceof InsufficientStockException ? $e->shortages : null,
+                ], 422);
+            }
+
+            return back()->withInput()->with('error', $e->getMessage());
+        });
     })->create();
