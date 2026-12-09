@@ -86,3 +86,7 @@ pre.srp-json { background: var(--srp-charcoal); color: #e5e7eb; padding: 1rem; b
     .srp-auth-hero { display: none; }
     .srp-content { padding: 1rem; }
 }
+
+/* Angka uang/kuantitas di tabel tidak dipatah ke baris baru. */
+.table td.text-end, .table th.text-end { white-space: nowrap; }
+.srp-col-reason { min-width: 180px; }

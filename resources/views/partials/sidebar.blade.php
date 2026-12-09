@@ -8,6 +8,36 @@
             <i class="bi bi-house"></i> Beranda
         </a>
 
+        @can('menu.view')
+            <div class="srp-nav-label">Menu</div>
+            <a href="{{ route('menu.products.index') }}" @class(['active' => request()->routeIs('menu.products.*', 'menu.recipes.*')])>
+                <i class="bi bi-cup-straw"></i> Daftar Menu
+            </a>
+            <a href="{{ route('menu.categories.index') }}" @class(['active' => request()->routeIs('menu.categories.*')])>
+                <i class="bi bi-tags"></i> Kategori Menu
+            </a>
+        @endcan
+
+        @canany(['ingredients.view', 'suppliers.manage'])
+            <div class="srp-nav-label">Inventori</div>
+        @endcanany
+        @can('ingredients.view')
+            <a href="{{ route('inventory.ingredients.index') }}" @class(['active' => request()->routeIs('inventory.ingredients.*')])>
+                <i class="bi bi-basket"></i> Bahan Baku
+            </a>
+            <a href="{{ route('inventory.categories.index') }}" @class(['active' => request()->routeIs('inventory.categories.*')])>
+                <i class="bi bi-collection"></i> Kategori Bahan
+            </a>
+            <a href="{{ route('inventory.units.index') }}" @class(['active' => request()->routeIs('inventory.units.*')])>
+                <i class="bi bi-rulers"></i> Satuan
+            </a>
+        @endcan
+        @can('suppliers.manage')
+            <a href="{{ route('purchasing.suppliers.index') }}" @class(['active' => request()->routeIs('purchasing.suppliers.*')])>
+                <i class="bi bi-truck"></i> Supplier
+            </a>
+        @endcan
+
         @canany(['users.manage', 'roles.manage', 'settings.manage', 'audit.view'])
             <div class="srp-nav-label">Sistem</div>
         @endcanany
