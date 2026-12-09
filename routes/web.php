@@ -6,6 +6,10 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\Customers\CustomerController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Finance\ExpenseCategoryController;
+use App\Http\Controllers\Finance\ExpenseController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Inventory\IngredientCategoryController;
 use App\Http\Controllers\Inventory\IngredientController;
@@ -24,6 +28,7 @@ use App\Http\Controllers\Purchasing\PurchaseReceiptController;
 use App\Http\Controllers\Purchasing\PurchaseReturnController;
 use App\Http\Controllers\Purchasing\SupplierController;
 use App\Http\Controllers\Purchasing\SupplierPaymentController;
+use App\Http\Controllers\Reports\ReportController;
 use App\Http\Controllers\Sales\OrderController;
 use App\Http\Controllers\Sales\ShiftController;
 use App\Http\Controllers\Sales\TableBoardController;
@@ -43,6 +48,40 @@ Route::middleware(['auth', 'active', 'password.changed'])->group(function () {
     Route::put('/password/pin', [PasswordController::class, 'updatePin'])->middleware('throttle:10,1')->name('password.pin.update');
 
     Route::get('/', HomeController::class)->name('home');
+
+    // ---------- Phase 6: dashboard, pengeluaran, pelanggan, laporan ----------
+    Route::get('dashboard', DashboardController::class)->middleware('can:dashboard.view')->name('dashboard');
+
+    Route::prefix('finance')->name('finance.')->middleware('can:expenses.manage')->group(function () {
+        Route::get('expenses', [ExpenseController::class, 'index'])->name('expenses.index');
+        Route::get('expenses/create', [ExpenseController::class, 'create'])->name('expenses.create');
+        Route::post('expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+        Route::get('expenses/{expense}/edit', [ExpenseController::class, 'edit'])->name('expenses.edit');
+        Route::put('expenses/{expense}', [ExpenseController::class, 'update'])->name('expenses.update');
+        Route::post('expenses/{expense}/cancel', [ExpenseController::class, 'cancel'])->name('expenses.cancel');
+        Route::get('expense-categories', [ExpenseCategoryController::class, 'index'])->name('categories.index');
+        Route::post('expense-categories', [ExpenseCategoryController::class, 'store'])->name('categories.store');
+        Route::put('expense-categories/{category}', [ExpenseCategoryController::class, 'update'])->name('categories.update');
+    });
+
+    Route::prefix('customers')->name('customers.')->group(function () {
+        Route::middleware('can:customers.manage')->group(function () {
+            Route::get('create', [CustomerController::class, 'create'])->name('create');
+            Route::post('/', [CustomerController::class, 'store'])->name('store');
+            Route::get('{customer}/edit', [CustomerController::class, 'edit'])->name('edit');
+            Route::put('{customer}', [CustomerController::class, 'update'])->name('update');
+            Route::delete('{customer}', [CustomerController::class, 'destroy'])->name('destroy');
+        });
+        Route::middleware('can:customers.view')->group(function () {
+            Route::get('/', [CustomerController::class, 'index'])->name('index');
+            Route::get('{customer}', [CustomerController::class, 'show'])->name('show')->whereNumber('customer');
+        });
+    });
+
+    Route::prefix('reports')->name('reports.')->group(function () {
+        Route::get('sales', [ReportController::class, 'sales'])->middleware('can:reports.view')->name('sales');
+        Route::get('profit-loss', [ReportController::class, 'profitLoss'])->middleware('can:reports.financial')->name('profit-loss');
+    });
 
     // ---------- Kasir (Phase 3) ----------
     Route::prefix('pos')->name('pos.')->middleware('can:pos.access')->group(function () {

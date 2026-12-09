@@ -51,8 +51,8 @@ class StockMovementController extends Controller
         $rows = PurchaseReceiptItem::query()
             ->with(['purchaseItem.ingredient.baseUnit', 'receipt.purchase.supplier'])
             ->whereNotNull('expiry_date')
-            ->where('expiry_date', '<=', now()->addDays($days)->toDateString())
-            ->whereHas('receipt', fn ($q) => $q->where('status', PurchaseReceipt::VALIDATED)->where('received_date', '>=', now()->subDays(365)->toDateString()))
+            ->whereDate('expiry_date', '<=', now()->addDays($days)->toDateString())
+            ->whereHas('receipt', fn ($q) => $q->where('status', PurchaseReceipt::VALIDATED)->whereDate('received_date', '>=', now()->subDays(365)->toDateString()))
             ->whereHas('purchaseItem.ingredient', fn ($q) => $q->where('current_stock', '>', 0))
             ->orderBy('expiry_date')->limit(200)->get();
 

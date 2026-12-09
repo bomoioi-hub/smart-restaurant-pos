@@ -41,9 +41,12 @@
         <div class="card mb-3 d-print-none"><div class="card-header">Kas masuk / keluar</div><div class="card-body">
             <form class="row g-2" method="POST" action="{{ route('shifts.transactions.store', $shift) }}">
                 @csrf
-                <div class="col-md-4"><select class="form-select" name="type">@foreach ($types as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
-                <div class="col-md-4"><input class="form-control" name="amount" inputmode="numeric" placeholder="Nominal" required></div>
-                <div class="col-md-4"><input class="form-control" name="description" placeholder="Keterangan" required maxlength="255"></div>
+                <div class="col-md-4"><select class="form-select" name="type" id="shiftTxType" aria-label="Jenis">@foreach ($types as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
+                <div class="col-md-4"><input class="form-control" name="amount" inputmode="numeric" placeholder="Nominal" required aria-label="Nominal"></div>
+                <div class="col-md-4"><input class="form-control" name="description" placeholder="Keterangan" required maxlength="255" aria-label="Keterangan"></div>
+                <div class="col-md-6 d-none" id="shiftTxCategory"><select class="form-select" name="expense_category_id" aria-label="Kategori pengeluaran">
+                    @foreach ($expenseCategories as $c)<option value="{{ $c->id }}" @selected($c->name === \App\Models\ExpenseCategory::PETTY_CASH)>{{ $c->name }}</option>@endforeach</select>
+                    <div class="form-text">Pengeluaran kas otomatis masuk ke daftar Pengeluaran dengan kategori ini.</div></div>
                 <div class="col-12"><button class="btn btn-dark" type="submit">Catat</button></div>
             </form>
         </div></div>
@@ -70,3 +73,13 @@
     </div>
 </div>
 @endsection
+@push('scripts')
+<script>
+(function () {
+    var type = document.getElementById('shiftTxType'), box = document.getElementById('shiftTxCategory');
+    if (!type || !box) { return; }
+    function toggle() { box.classList.toggle('d-none', type.value !== 'expense'); }
+    type.addEventListener('change', toggle); toggle();
+})();
+</script>
+@endpush

@@ -7,6 +7,11 @@
         <a href="{{ route('home') }}" @class(['active' => request()->routeIs('home')])>
             <i class="bi bi-house"></i> Beranda
         </a>
+        @can('dashboard.view')
+            <a href="{{ route('dashboard') }}" @class(['active' => request()->routeIs('dashboard')])>
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+        @endcan
 
         @canany(['pos.access', 'orders.view', 'shifts.manage', 'shifts.view_all', 'tables.manage', 'kitchen.access'])
             <div class="srp-nav-label">Penjualan</div>
@@ -83,7 +88,31 @@
             </a>
         @endcan
 
-        @canany(['users.manage', 'roles.manage', 'settings.manage', 'audit.view'])
+                @canany(['reports.view', 'reports.financial', 'expenses.manage', 'customers.view'])
+            <div class="srp-nav-label">Bisnis</div>
+        @endcanany
+        @can('reports.view')
+            <a href="{{ route('reports.sales') }}" @class(['active' => request()->routeIs('reports.sales')])>
+                <i class="bi bi-bar-chart-line"></i> Laporan Penjualan
+            </a>
+        @endcan
+        @can('reports.financial')
+            <a href="{{ route('reports.profit-loss') }}" @class(['active' => request()->routeIs('reports.profit-loss')])>
+                <i class="bi bi-graph-up-arrow"></i> Laba Rugi
+            </a>
+        @endcan
+        @can('expenses.manage')
+            <a href="{{ route('finance.expenses.index') }}" @class(['active' => request()->routeIs('finance.*')])>
+                <i class="bi bi-receipt"></i> Pengeluaran
+            </a>
+        @endcan
+        @can('customers.view')
+            <a href="{{ route('customers.index') }}" @class(['active' => request()->routeIs('customers.*')])>
+                <i class="bi bi-people"></i> Pelanggan
+            </a>
+        @endcan
+
+@canany(['users.manage', 'roles.manage', 'settings.manage', 'audit.view'])
             <div class="srp-nav-label">Sistem</div>
         @endcanany
         @can('users.manage')

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Sales;
 
 use App\Http\Controllers\Controller;
 use App\Models\CashierShift;
+use App\Models\ExpenseCategory;
 use App\Models\Payment;
 use App\Models\ShiftTransaction;
 use App\Services\Pos\ShiftService;
@@ -60,6 +61,7 @@ class ShiftController extends Controller
             'payments' => Payment::query()->where('cashier_shift_id', $shift->id)->with('method')
                 ->selectRaw('payment_method_id, type, SUM(amount) as total, COUNT(*) as cnt')->groupBy('payment_method_id', 'type')->get(),
             'types' => ShiftTransaction::TYPES,
+            'expenseCategories' => ExpenseCategory::where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'isOwner' => $shift->user_id === $request->user()->id,
         ]);
     }
@@ -72,9 +74,11 @@ class ShiftController extends Controller
             'type' => ['required', Rule::in(array_keys(ShiftTransaction::TYPES))],
             'amount' => ['required', 'integer', 'min:1', 'max:1000000000'],
             'description' => ['required', 'string', 'max:255'],
-        ], [], ['type' => 'jenis', 'amount' => 'nominal', 'description' => 'keterangan']);
+            'expense_category_id' => ['nullable', 'integer', Rule::exists('expense_categories', 'id')->where('is_active', true)],
+        ], [], ['type' => 'jenis', 'amount' => 'nominal', 'description' => 'keterangan', 'expense_category_id' => 'kategori pengeluaran']);
 
-        $this->shifts->addTransaction($shift, $data['type'], (int) $data['amount'], $data['description'], $request->user());
+        $this->shifts->addTransaction($shift, $data['type'], (int) $data['amount'], $data['description'], $request->user(),
+            $data['type'] === ShiftTransaction::EXPENSE ? ($data['expense_category_id'] ?? null) : null);
 
         return back()->with('success', ShiftTransaction::TYPES[$data['type']].' dicatat.');
     }
