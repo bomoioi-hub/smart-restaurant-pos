@@ -7,7 +7,7 @@ SMART RESTAURANT POS adalah aplikasi Point of Sale dan manajemen operasional unt
 
 ## Status Pengembangan
 
-Proyek dikembangkan bertahap dalam sepuluh phase (lihat [docs/ROADMAP.md](docs/ROADMAP.md)). Versi saat ini adalah **0.1.0 — Phase 1 (fondasi)**, yang berisi autentikasi aman, manajemen pengguna, peran dan hak akses berbasis permission, pengaturan sistem, dan audit log. Modul kasir, dapur, inventori, laporan, dan AI **belum tersedia** dan akan ditambahkan pada phase berikutnya; README ini hanya mengklaim fitur yang sudah berfungsi dan teruji.
+Proyek dikembangkan bertahap dalam sepuluh phase (lihat [docs/ROADMAP.md](docs/ROADMAP.md)). Versi saat ini adalah **0.2.0 — Phase 2**. Phase 1 menyediakan autentikasi aman, manajemen pengguna, peran dan hak akses berbasis permission, pengaturan sistem, dan audit log. Phase 2 menambahkan menu (varian, topping, jadwal, foto), bahan baku dengan konversi satuan dan ledger stok, supplier, serta resep berversi dengan perhitungan HPP rata-rata bergerak. Modul kasir, dapur, pembelian, laporan, dan AI **belum tersedia** dan akan ditambahkan pada phase berikutnya; README ini hanya mengklaim fitur yang sudah berfungsi dan teruji.
 
 ## Teknologi
 

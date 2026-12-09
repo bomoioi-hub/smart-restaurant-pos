@@ -56,6 +56,10 @@ Untuk pemakaian harian tanpa jendela Command Prompt, arahkan Apache ke folder `p
 
 Tambahkan `127.0.0.1 pos.local` ke `C:\Windows\System32\drivers\etc\hosts` (buka Notepad sebagai Administrator), ubah `APP_URL=http://pos.local` di `.env`, lalu restart Apache.
 
+## 7a. Data contoh (opsional)
+
+Untuk mencoba aplikasi tanpa mengetik data dari nol, jalankan `php artisan db:seed --class=DemoDataSeeder`. Perintah ini membuat beberapa bahan baku dengan stok awal, menu Cafe Latte (sesuai contoh resep di master prompt) lengkap dengan varian dan topping, serta Es Coklat. Semua kode data contoh diawali `DEMO-`. Jangan jalankan di database operasional yang sudah berisi data nyata.
+
 ## 8. Pengaturan untuk Operasional
 
 Setelah uji coba selesai, ubah `APP_ENV=production` dan `APP_DEBUG=false` di `.env`, jalankan `php artisan optimize`, lalu login sebagai Super Admin dan lengkapi menu **Pengaturan**: nama usaha, alamat, NPWPD, tarif pajak dan service charge sesuai perda setempat, serta lebar kertas struk.

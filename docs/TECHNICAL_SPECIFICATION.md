@@ -70,6 +70,10 @@ Void (pembatalan) pesanan yang sudah disubmit memerlukan otorisasi pengguna deng
 
 Setiap bahan memiliki satu **satuan dasar** dalam salah satu dimensi: massa (gram), volume (mililiter), atau hitungan (pcs). Satuan lain dalam dimensi yang sama dikonversi dengan faktor tetap (1 kg = 1000 g, 1 L = 1000 ml). Konversi lintas dimensi atau satuan kemasan (misalnya 1 karton susu = 12 × 1000 ml, atau 1 butir telur ≈ 60 g) didefinisikan per bahan pada tabel `ingredient_unit_conversions`. Seluruh saldo dan ledger disimpan dalam satuan dasar; konversi hanya terjadi pada saat input dan tampilan. Persentase waste pada resep menaikkan kebutuhan bahan: `kebutuhan = qty_resep × (1 + waste% / 100)`.
 
+### Resep yang berlaku saat penjualan
+
+Untuk satu baris penjualan, resep varian yang aktif **menggantikan** resep dasar produk (misalnya ukuran Large memakai susu lebih banyak), sedangkan resep setiap topping atau modifier yang dipilih **ditambahkan**. Varian tanpa resep memakai resep dasar. Modifier tanpa resep (misalnya "less ice") tidak memengaruhi stok dan hanya menjadi catatan dapur. Menu tanpa resep tidak mengurangi stok dan HPP-nya dicatat Rp 0; daftar menu menandai kondisi ini agar mudah dilengkapi.
+
 ## 8. Peran dan Hak Akses
 
 Setiap pengguna memiliki tepat satu peran. Hak akses diperiksa per *permission*, bukan per nama peran, sehingga matriks dapat diubah Super Admin tanpa mengubah kode. Super Admin selalu lolos semua pemeriksaan. Matriks bawaan:

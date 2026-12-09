@@ -128,7 +128,7 @@ erDiagram
         decimal waste_percentage }
 ```
 
-Resep bersifat polimorfik: produk memiliki resep dasar, varian dapat memiliki resep pengganti, dan topping/modifier memiliki resep tambahan. Setiap perubahan resep membuat **versi baru** (`version` + 1) dan menonaktifkan versi lama, sehingga pemakaian bahan pada penjualan lampau tetap merujuk resep yang berlaku saat itu.
+Kolom `recipes.recipeable_type` memakai alias stabil `product`, `product_variant`, dan `product_modifier` (morph map), bukan nama kelas PHP. Resep bersifat polimorfik: produk memiliki resep dasar, varian dapat memiliki resep pengganti, dan topping/modifier memiliki resep tambahan. Setiap perubahan resep membuat **versi baru** (`version` + 1) dan menonaktifkan versi lama, sehingga pemakaian bahan pada penjualan lampau tetap merujuk resep yang berlaku saat itu.
 
 ## ERD 3 — Inventori dan Pembelian (Phase 2 & 5)
 
@@ -352,7 +352,7 @@ Tabel `holidays` dan `promotions` menyimpan kalender hari libur dan periode prom
 | Phase | Tabel | Status |
 |---|---|---|
 | 1 | roles, permissions, role_permissions, users, system_settings, audit_logs, sessions, cache, jobs | Diimplementasikan |
-| 2 | categories, products, product_variants, product_modifiers, product_availability_schedules, ingredient_categories, ingredient_units, ingredients, ingredient_unit_conversions, ingredient_movements, recipes, recipe_items, suppliers | Rancangan |
+| 2 | categories, products, product_variants, product_modifiers, product_availability_schedules, ingredient_categories, ingredient_units, ingredients, ingredient_unit_conversions, ingredient_movements, recipes, recipe_items, suppliers | Diimplementasikan |
 | 3 | dining_tables, customers, payment_methods, orders, order_items, order_item_modifiers, payments, refunds, refund_items, cashier_shifts, shift_transactions, document_sequences | Rancangan |
 | 4 | kitchen_orders, kitchen_order_items, table_sessions | Rancangan |
 | 5 | purchases, purchase_items, purchase_receipts, purchase_receipt_items, supplier_payments, purchase_returns, purchase_return_items, stock_opnames, stock_opname_items | Rancangan |

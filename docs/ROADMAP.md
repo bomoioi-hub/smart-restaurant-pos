@@ -4,9 +4,9 @@ Setiap phase dianggap selesai hanya bila kodenya berfungsi, memiliki migration, 
 
 | Phase | Lingkup | Kriteria lulus utama | Status |
 |---|---|---|---|
-| 1 | Fondasi Laravel, database, autentikasi, RBAC, audit log, pengaturan sistem, ERD | Login/logout aman, rate limit, matriks permission teruji, audit tercatat | Selesai (lihat CHANGELOG) |
-| 2 | Kategori, menu, varian, modifier, jadwal menu, bahan baku, satuan & konversi, supplier, resep berversi, recipe costing | Konversi satuan akurat, costing sesuai HPP rata-rata, invarian ledger | Berikutnya |
-| 3 | POS kasir, keranjang, diskon, pajak, service charge, pembayaran tunai/transfer/QRIS, split payment, split bill, hold/resume, void, refund, shift kasir, struk 58/80 mm & PDF | Seluruh rumus finansial teruji, blokir stok kurang, transaksi atomik | Belum |
+| 1 | Fondasi Laravel, database, autentikasi, RBAC, audit log, pengaturan sistem, ERD | Login/logout aman, rate limit, matriks permission teruji, audit tercatat | Selesai (v0.1.0) |
+| 2 | Kategori, menu, varian, modifier, jadwal menu, bahan baku, satuan & konversi, supplier, resep berversi, recipe costing | Konversi satuan akurat, costing sesuai HPP rata-rata, invarian ledger | Selesai (v0.2.0) |
+| 3 | POS kasir, keranjang, diskon, pajak, service charge, pembayaran tunai/transfer/QRIS, split payment, split bill, hold/resume, void, refund, shift kasir, struk 58/80 mm & PDF | Seluruh rumus finansial teruji, blokir stok kurang, transaksi atomik | Berikutnya |
 | 4 | Kitchen Display System, tiket dapur, manajemen meja (status, pindah, gabung, riwayat) | Status dapur terlihat di POS via polling | Belum |
 | 5 | Purchase order, penerimaan tervalidasi, pembayaran & retur supplier, stock in/out, adjustment, opname, waste, expired | Stok hanya bertambah setelah penerimaan divalidasi | Belum |
 | 6 | Pengeluaran, pelanggan, laporan keuangan PDF/Excel, dashboard | Omzet, gross profit, net profit terpisah dan terekonsiliasi | Belum |
