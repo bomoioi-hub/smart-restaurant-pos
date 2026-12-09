@@ -21,6 +21,9 @@
                 <form method="POST" action="{{ route('inventory.ingredients.destroy', $ingredient) }}" data-confirm="Hapus bahan {{ $ingredient->name }}? Riwayat stoknya tetap tersimpan.">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i> Hapus</button></form>
             </div>
             @endcan
+            @can('stock.adjust')
+            <a class="btn btn-sm btn-outline-primary mt-2" href="{{ route('inventory.adjustments.create', ['ingredient' => $ingredient->id]) }}"><i class="bi bi-sliders"></i> Sesuaikan stok</a>
+            @endcan
         </div></div>
 
         <div class="card mb-3" id="conversions">

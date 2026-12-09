@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Supplier')
-@section('subtitle', 'Pemasok bahan baku. Purchase order dan penerimaan barang tersedia di Phase 5.')
+@section('subtitle', 'Pemasok bahan baku. Pemesanan dibuat di menu Pembelian (PO).')
 @section('content')
 <div class="card">
     <div class="card-body border-bottom">

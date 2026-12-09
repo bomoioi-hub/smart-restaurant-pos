@@ -42,7 +42,7 @@
                 <select class="form-select @error('opening_unit_id') is-invalid @enderror" id="opening_unit_id" name="opening_unit_id"><option value="">Pilih</option>
                     @foreach ($units as $u)<option value="{{ $u->id }}" @selected(old('opening_unit_id') == $u->id)>{{ $u->label() }}</option>@endforeach</select></div>
             <div class="col-md-4"><label class="form-label" for="opening_price">Harga per satuan tsb. (Rp)</label><input class="form-control @error('opening_price') is-invalid @enderror" id="opening_price" name="opening_price" inputmode="numeric" value="{{ old('opening_price') }}" placeholder="mis. 250000"></div>
-            <div class="col-12 form-text mt-0">Contoh: 2,5 kg kopi dengan harga Rp 250.000 per kg dicatat sebagai 2.500 g @ Rp 250/g dan menjadi biaya rata-rata awal. Stok berikutnya ditambah melalui modul pembelian (Phase 5).</div>
+            <div class="col-12 form-text mt-0">Contoh: 2,5 kg kopi dengan harga Rp 250.000 per kg dicatat sebagai 2.500 g @ Rp 250/g dan menjadi biaya rata-rata awal. Stok berikutnya ditambah melalui menu Pembelian (PO) atau Penyesuaian Stok.</div>
         </div>
     </div>
     @endunless

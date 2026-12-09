@@ -9,6 +9,9 @@ use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Inventory\IngredientCategoryController;
 use App\Http\Controllers\Inventory\IngredientController;
+use App\Http\Controllers\Inventory\StockAdjustmentController;
+use App\Http\Controllers\Inventory\StockMovementController;
+use App\Http\Controllers\Inventory\StockOpnameController;
 use App\Http\Controllers\Inventory\UnitController;
 use App\Http\Controllers\Kitchen\KitchenController;
 use App\Http\Controllers\Menu\CategoryController;
@@ -16,7 +19,11 @@ use App\Http\Controllers\Menu\ProductController;
 use App\Http\Controllers\Menu\ProductOptionController;
 use App\Http\Controllers\Menu\RecipeController;
 use App\Http\Controllers\Pos\PosController;
+use App\Http\Controllers\Purchasing\PurchaseController;
+use App\Http\Controllers\Purchasing\PurchaseReceiptController;
+use App\Http\Controllers\Purchasing\PurchaseReturnController;
 use App\Http\Controllers\Purchasing\SupplierController;
+use App\Http\Controllers\Purchasing\SupplierPaymentController;
 use App\Http\Controllers\Sales\OrderController;
 use App\Http\Controllers\Sales\ShiftController;
 use App\Http\Controllers\Sales\TableBoardController;
@@ -151,12 +158,56 @@ Route::middleware(['auth', 'active', 'password.changed'])->group(function () {
             Route::get('ingredients/{ingredient}', [IngredientController::class, 'show'])->name('ingredients.show');
             Route::get('categories', [IngredientCategoryController::class, 'index'])->name('categories.index');
             Route::get('units', [UnitController::class, 'index'])->name('units.index');
+            Route::get('movements', [StockMovementController::class, 'index'])->name('movements.index');
+            Route::get('expiring', [StockMovementController::class, 'expiring'])->name('expiring');
+        });
+
+        // ---------- Phase 5: penyesuaian stok & stock opname ----------
+        Route::middleware('can:stock.adjust')->group(function () {
+            Route::get('adjustments', [StockAdjustmentController::class, 'create'])->name('adjustments.create');
+            Route::post('adjustments', [StockAdjustmentController::class, 'store'])->name('adjustments.store');
+        });
+        Route::middleware('can:stock.opname')->group(function () {
+            Route::get('opnames', [StockOpnameController::class, 'index'])->name('opnames.index');
+            Route::post('opnames', [StockOpnameController::class, 'store'])->name('opnames.store');
+            Route::get('opnames/{opname}', [StockOpnameController::class, 'show'])->name('opnames.show');
+            Route::put('opnames/{opname}', [StockOpnameController::class, 'update'])->name('opnames.update');
+            Route::post('opnames/{opname}/cancel', [StockOpnameController::class, 'cancel'])->name('opnames.cancel');
+            Route::get('opnames/{opname}/print', [StockOpnameController::class, 'print'])->name('opnames.print');
         });
     });
 
     // ---------- Pembelian (Phase 2: supplier) ----------
-    Route::prefix('purchasing')->name('purchasing.')->middleware('can:suppliers.manage')->group(function () {
-        Route::resource('suppliers', SupplierController::class)->except('show');
+    Route::prefix('purchasing')->name('purchasing.')->group(function () {
+        Route::middleware('can:suppliers.manage')->group(function () {
+            Route::resource('suppliers', SupplierController::class)->except('show');
+        });
+
+        // ---------- Phase 5: purchase order, penerimaan, pembayaran, retur ----------
+        Route::middleware('can_any:purchases.manage,purchases.receive')->group(function () {
+            Route::get('purchases', [PurchaseController::class, 'index'])->name('purchases.index');
+            Route::get('purchases/{purchase}', [PurchaseController::class, 'show'])->name('purchases.show')->whereNumber('purchase');
+            Route::get('purchases/{purchase}/print', [PurchaseController::class, 'print'])->name('purchases.print');
+            Route::get('purchases/{purchase}/receipts/create', [PurchaseReceiptController::class, 'create'])->name('receipts.create');
+            Route::post('purchases/{purchase}/receipts', [PurchaseReceiptController::class, 'store'])->name('receipts.store');
+        });
+        Route::middleware('can:purchases.receive')->group(function () {
+            Route::post('receipts/{receipt}/validate', [PurchaseReceiptController::class, 'validateReceipt'])->name('receipts.validate');
+        });
+        Route::middleware('can:purchases.manage')->group(function () {
+            Route::get('purchases/create', [PurchaseController::class, 'create'])->name('purchases.create');
+            Route::post('purchases', [PurchaseController::class, 'store'])->name('purchases.store');
+            Route::get('purchases/{purchase}/edit', [PurchaseController::class, 'edit'])->name('purchases.edit');
+            Route::put('purchases/{purchase}', [PurchaseController::class, 'update'])->name('purchases.update');
+            Route::post('purchases/{purchase}/order', [PurchaseController::class, 'order'])->name('purchases.order');
+            Route::post('purchases/{purchase}/cancel', [PurchaseController::class, 'cancel'])->name('purchases.cancel');
+            Route::put('purchases/{purchase}/invoice', [PurchaseController::class, 'invoice'])->name('purchases.invoice');
+            Route::post('receipts/{receipt}/cancel', [PurchaseReceiptController::class, 'cancel'])->name('receipts.cancel');
+            Route::post('purchases/{purchase}/payments', [SupplierPaymentController::class, 'store'])->name('payments.store');
+            Route::get('payables', [SupplierPaymentController::class, 'payables'])->name('payables');
+            Route::get('purchases/{purchase}/returns/create', [PurchaseReturnController::class, 'create'])->name('returns.create');
+            Route::post('purchases/{purchase}/returns', [PurchaseReturnController::class, 'store'])->name('returns.store');
+        });
     });
 
     Route::prefix('admin')->name('admin.')->group(function () {

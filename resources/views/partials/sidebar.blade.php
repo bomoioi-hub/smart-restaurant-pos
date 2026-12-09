@@ -37,7 +37,7 @@
             </a>
         @endcan
 
-        @canany(['ingredients.view', 'suppliers.manage'])
+        @canany(['ingredients.view', 'suppliers.manage', 'stock.adjust', 'stock.opname', 'purchases.manage', 'purchases.receive'])
             <div class="srp-nav-label">Inventori</div>
         @endcanany
         @can('ingredients.view')
@@ -49,6 +49,32 @@
             </a>
             <a href="{{ route('inventory.units.index') }}" @class(['active' => request()->routeIs('inventory.units.*')])>
                 <i class="bi bi-rulers"></i> Satuan
+            </a>
+            <a href="{{ route('inventory.movements.index') }}" @class(['active' => request()->routeIs('inventory.movements.*')])>
+                <i class="bi bi-journal-text"></i> Kartu Stok
+            </a>
+            <a href="{{ route('inventory.expiring') }}" @class(['active' => request()->routeIs('inventory.expiring')])>
+                <i class="bi bi-hourglass-split"></i> Kedaluwarsa
+            </a>
+        @endcan
+        @can('stock.adjust')
+            <a href="{{ route('inventory.adjustments.create') }}" @class(['active' => request()->routeIs('inventory.adjustments.*')])>
+                <i class="bi bi-sliders"></i> Penyesuaian Stok
+            </a>
+        @endcan
+        @can('stock.opname')
+            <a href="{{ route('inventory.opnames.index') }}" @class(['active' => request()->routeIs('inventory.opnames.*')])>
+                <i class="bi bi-clipboard-check"></i> Stock Opname
+            </a>
+        @endcan
+        @canany(['purchases.manage', 'purchases.receive'])
+            <a href="{{ route('purchasing.purchases.index') }}" @class(['active' => request()->routeIs('purchasing.purchases.*', 'purchasing.receipts.*', 'purchasing.returns.*')])>
+                <i class="bi bi-cart-check"></i> Pembelian (PO)
+            </a>
+        @endcanany
+        @can('purchases.manage')
+            <a href="{{ route('purchasing.payables') }}" @class(['active' => request()->routeIs('purchasing.payables')])>
+                <i class="bi bi-wallet2"></i> Utang Supplier
             </a>
         @endcan
         @can('suppliers.manage')
