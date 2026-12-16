@@ -1,5 +1,5 @@
 # Versi dipatok agar hasil dapat diulang (reproducible). Perbarui lewat PR + uji ulang.
-fastapi==0.166.0
+fastapi==0.168.0
 uvicorn==0.56.0
 pydantic==2.14.4
 numpy==2.5.5
