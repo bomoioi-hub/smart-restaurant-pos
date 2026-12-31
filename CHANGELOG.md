@@ -4,6 +4,14 @@ Semua perubahan penting pada proyek ini dicatat di file ini. Format mengikuti [K
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-31
+
+### Diubah
+- README memuat tautan situs uji coba dan nomor versi terkini.
+
+### Keamanan
+- Dependensi PHP yang terkena advisory keamanan diperbarui di `composer.lock` (antara lain Guzzle, komponen Symfony, CommonMark, HTML5, Carbon, dan email-validator), sehingga `composer audit` kembali bersih.
+
 ## [1.0.2] - 2026-12-09
 
 ### Diperbaiki
