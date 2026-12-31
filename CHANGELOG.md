@@ -4,6 +4,11 @@ Semua perubahan penting pada proyek ini dicatat di file ini. Format mengikuti [K
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-31
+
+### Diperbaiki
+- Nomor versi yang ditampilkan aplikasi disamakan dengan nomor rilis. Rilis `V.1.1.2` berisi kode yang sama dengan 1.1.0 dan masih menampilkan versi 1.1.0. Tidak ada perubahan fitur.
+
 ## [1.1.0] - 2026-12-31
 
 ### Diubah
